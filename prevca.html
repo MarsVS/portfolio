@@ -4,6 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Preventive Care | Vaccinations & Wellness Plans | Pearlvets</title>
+
+    <!-- Immediate Auth Guard: Prevent viewing prevca.html without login -->
+    <script>
+        (function enforceLoginBeforeView() {
+            const AUTH_SESSION_KEY = 'pearlvets_auth_session_v1';
+            const LOGIN_PAGE = 'virthosp.html';
+            const REDIRECT_KEY = 'pearlvets_post_login_redirect';
+
+            let hasSession = false;
+            try {
+                const raw = localStorage.getItem(AUTH_SESSION_KEY) || sessionStorage.getItem(AUTH_SESSION_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.username && parsed.authenticated !== false) {
+                        hasSession = true;
+                    }
+                }
+                if (!hasSession) {
+                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        hasSession = true;
+                    }
+                }
+            } catch (_) {
+                hasSession = false;
+            }
+
+            if (!hasSession) {
+                try {
+                    localStorage.setItem(REDIRECT_KEY, window.location.pathname.split('/').pop() || 'prevca.html');
+                } catch (_) {}
+                document.documentElement.style.display = 'none';
+                window.location.replace(LOGIN_PAGE);
+            }
+        })();
+    </script>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -22,13 +59,13 @@
                     },
                     colors: {
                         brand: {
-                            50: '#f9f0fb',
-                            100: '#f1dcf5',
-                            200: '#e4bced',
-                            500: '#a73cc8',
-                            600: '#8f1eae', /* Main requested color */
-                            700: '#76158e',
-                            900: '#500b60',
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            500: '#a824cb',
+                            600: '#8f1eae', // Primary color
+                            700: '#76168e',
+                            900: '#4f115e',
                         }
                     }
                 }
@@ -41,7 +78,7 @@
     <!-- Header / Navigation -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            <!-- Brand Logo (Maintained Exactly) -->
+            <!-- Brand Logo (Unchanged) -->
             <a href="index.html" class="flex items-center">
                 <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
             </a>
@@ -57,7 +94,7 @@
     <!-- Global Off-Canvas Hamburger Menu Drawer (ALL Displays) -->
     <div id="drawer-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300">
         <div id="drawer-panel" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out">
-            
+
             <!-- Drawer Header -->
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div class="flex items-center gap-2">
@@ -71,7 +108,7 @@
 
             <!-- Drawer Content Container -->
             <div class="flex-grow overflow-y-auto p-6 space-y-6">
-                
+
                 <!-- Call To Action Button -->
                 <div>
                     <a href="#book" class="drawer-link w-full py-3 px-4 rounded-xl bg-brand-600 text-white font-semibold shadow-md hover:bg-brand-700 transition-all flex items-center justify-center gap-2">
@@ -108,7 +145,7 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Main Pages Group (8 Pages) -->
+                <!-- Main Pages Group -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">Main Pages</h3>
                     <ul class="space-y-1">
@@ -157,7 +194,7 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Veterinary Care & Services Group (10 Pages) -->
+                <!-- Veterinary Care & Services Group -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">Veterinary Care & Services</h3>
                     <ul class="space-y-1">
@@ -167,7 +204,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="prevca.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors bg-brand-50/60 font-semibold">
+                            <a href="prevca.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors bg-brand-50/50">
                                 <i class="fa-solid fa-shield-dog w-5 text-center text-brand-600"></i> Preventive Care
                             </a>
                         </li>
@@ -228,7 +265,7 @@
 
     <!-- Main Content -->
     <main class="flex-grow">
-        
+
         <!-- Hero Section -->
         <section class="py-16 md:py-24 bg-gradient-to-b from-brand-50/60 to-slate-50 border-b border-slate-100">
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -236,11 +273,11 @@
                 <div class="w-20 h-20 mx-auto mb-6 rounded-3xl bg-brand-100 border border-brand-200/50 flex items-center justify-center text-brand-600 text-3xl shadow-sm">
                     <i class="fa-solid fa-syringe"></i>
                 </div>
-                
+
                 <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
                     Preventive Care
                 </h1>
-                
+
                 <p class="text-xl md:text-2xl text-slate-600 font-medium max-w-2xl mx-auto mb-8">
                     Vaccinations & wellness plans designed to protect your pet against preventable diseases at every stage of life.
                 </p>
@@ -269,7 +306,7 @@
                     <p class="text-slate-600 leading-relaxed">
                         Preventive care helps shield your pets from dangerous, contagious viruses and parasites before they start. From core puppy/kitten vaccine series to comprehensive annual wellness plans, our proactive protocols keep your companions protected for life.
                     </p>
-                    
+
                     <ul class="space-y-3 font-medium text-slate-700">
                         <li class="flex items-center gap-3">
                             <i class="fa-solid fa-circle-check text-brand-600 text-lg"></i>
@@ -374,7 +411,7 @@
                         <div class="text-brand-600 text-sm font-bold uppercase tracking-wider mb-2">Ages 0 - 1 Year</div>
                         <h3 class="text-2xl font-bold text-slate-900 mb-4">Puppy & Kitten Plan</h3>
                         <p class="text-slate-600 text-sm mb-6">Build strong immunity during crucial early development months.</p>
-                        
+
                         <ul class="space-y-3 text-sm text-slate-700 mb-8">
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Initial booster vaccine series</li>
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Deworming & fecal screening</li>
@@ -394,7 +431,7 @@
                         <div class="text-brand-600 text-sm font-bold uppercase tracking-wider mb-2">Ages 1 - 7 Years</div>
                         <h3 class="text-2xl font-bold text-slate-900 mb-4">Adult Wellness Plan</h3>
                         <p class="text-slate-600 text-sm mb-6">Sustain optimal health and keep core protections up to date.</p>
-                        
+
                         <ul class="space-y-3 text-sm text-slate-700 mb-8">
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Annual comprehensive checkup</li>
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Core vaccine annual boosters</li>
@@ -411,7 +448,7 @@
                         <div class="text-brand-600 text-sm font-bold uppercase tracking-wider mb-2">Ages 7+ Years</div>
                         <h3 class="text-2xl font-bold text-slate-900 mb-4">Senior Care Plan</h3>
                         <p class="text-slate-600 text-sm mb-6">Advanced care and early disease detection for aging pets.</p>
-                        
+
                         <ul class="space-y-3 text-sm text-slate-700 mb-8">
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Bi-annual physical exams</li>
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Comprehensive senior blood panel</li>
@@ -445,7 +482,7 @@
         <!-- FAQ Section -->
         <section id="faq" class="py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200">
             <h2 class="text-3xl font-bold text-slate-900 text-center mb-10">Frequently Asked Questions</h2>
-            
+
             <div class="space-y-4">
                 <details class="group bg-white p-6 rounded-2xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
                     <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer">
@@ -594,39 +631,114 @@
         </div>
     </div>
 
-    <!-- Hamburger Menu & GAS Backend Data Handler -->
+    <!-- Hamburger Menu, Cross-Page Auth Guard & PortAPI Handler -->
     <script>
-        const DEPLOYED_PORTAPI_URL = 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec';
-
         const PEARLVETS_CONFIG = {
-            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || DEPLOYED_PORTAPI_URL,
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
             tabKey: 'preventive',
             sourcePage: 'prevca.html',
-            offlineQueueKey: 'pearlvets_pending_submissions_v1'
+            loginPage: 'virthosp.html',
+            offlineQueueKey: 'pearlvets_pending_submissions_v1',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile',
+            redirectKey: 'pearlvets_post_login_redirect'
         };
 
-        function isValidApiUrl(url) {
-            return typeof url === 'string' &&
-                url.trim().startsWith('https://script.google.com/macros/s/') &&
-                url.trim().endsWith('/exec');
-        }
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = localStorage.getItem(PEARLVETS_CONFIG.authSessionKey) || sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
+                    }
+                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = localStorage.getItem('pearlvets_password_hash') || sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            requireLogin() {
+                const session = this.getSession();
+                if (!session || !session.username) {
+                    try {
+                        localStorage.setItem(PEARLVETS_CONFIG.redirectKey, PEARLVETS_CONFIG.sourcePage);
+                    } catch (_) {}
+                    document.documentElement.style.display = 'none';
+                    window.location.replace(PEARLVETS_CONFIG.loginPage);
+                    return null;
+                }
+                document.documentElement.style.display = '';
+                return session;
+            },
+
+            saveSession(sessionData) {
+                try {
+                    const normalized = {
+                        authenticated: true,
+                        username: (sessionData.username || '').trim(),
+                        passwordHash: (sessionData.passwordHash || '').trim(),
+                        fullName: (sessionData.fullName || '').trim(),
+                        email: (sessionData.email || '').trim(),
+                        phone: (sessionData.phone || '').trim(),
+                        role: (sessionData.role || 'client').trim(),
+                        loggedInAt: new Date().toISOString()
+                    };
+                    localStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    localStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        localStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    const existingProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                        clientName: normalized.fullName || existingProfile.clientName || '',
+                        email: normalized.email || existingProfile.email || '',
+                        phone: normalized.phone || existingProfile.phone || ''
+                    })));
+                    return normalized;
+                } catch (_) {
+                    return sessionData;
+                }
+            },
+
+            clearSession() {
+                try {
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        // Re-check session if user navigates back via browser history (bfcache) or switches tabs
+        window.addEventListener('pageshow', () => {
+            PearlvetsAuth.requireLogin();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                PearlvetsAuth.requireLogin();
+            }
+        });
 
         function queueOfflineSubmission(payload) {
             try {
                 const existing = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 existing.push({ queuedAt: new Date().toISOString(), payload });
                 localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(existing));
-            } catch (_) {
-                // Ignore storage quota errors
-            }
+            } catch (_) {}
         }
 
         async function postToPortAPI(payload) {
-            const targetUrl = isValidApiUrl(PEARLVETS_CONFIG.apiUrl)
-                ? PEARLVETS_CONFIG.apiUrl.trim()
-                : DEPLOYED_PORTAPI_URL;
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
+            }
 
-            const response = await fetch(targetUrl, {
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'text/plain;charset=utf-8'
@@ -652,6 +764,7 @@
         }
 
         async function flushOfflineQueue() {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) return;
             try {
                 const queue = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 if (!Array.isArray(queue) || queue.length === 0) return;
@@ -665,12 +778,13 @@
                     }
                 }
                 localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(remaining));
-            } catch (_) {
-                // Ignore queue sync errors
-            }
+            } catch (_) {}
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            const activeSession = PearlvetsAuth.requireLogin();
+            if (!activeSession) return;
+
             const toggleBtn = document.getElementById('menu-toggle-btn');
             const drawerOverlay = document.getElementById('drawer-overlay');
             const drawerPanel = document.getElementById('drawer-panel');
@@ -729,14 +843,13 @@
                 });
             }
 
-            // Automatically close drawer when clicking any menu link inside it
             document.querySelectorAll('.drawer-link').forEach(link => {
                 link.addEventListener('click', () => {
                     closeMenu();
                 });
             });
 
-            // Preventive Care Booking Modal & GAS Integration
+            // Preventive Care Booking Modal & PortAPI Integration
             const bookingModal = document.getElementById('booking-modal');
             const bookingModalPanel = document.getElementById('booking-modal-panel');
             const bookingModalClose = document.getElementById('booking-modal-close');
@@ -747,7 +860,27 @@
             const planSelect = document.getElementById('pc-wellnessPlan');
             const ageInput = document.getElementById('pc-petAge');
 
+            function prefillBookingFields() {
+                try {
+                    const authSession = PearlvetsAuth.getSession() || {};
+                    const savedProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+
+                    const clientNameEl = document.getElementById('pc-clientName');
+                    const phoneEl = document.getElementById('pc-phone');
+                    const emailEl = document.getElementById('pc-email');
+                    const petNameEl = document.getElementById('pc-petName');
+                    const petSpeciesEl = document.getElementById('pc-petSpecies');
+
+                    if (clientNameEl && !clientNameEl.value) clientNameEl.value = authSession.fullName || savedProfile.clientName || '';
+                    if (phoneEl && !phoneEl.value) phoneEl.value = authSession.phone || savedProfile.phone || '';
+                    if (emailEl && !emailEl.value) emailEl.value = authSession.email || savedProfile.email || '';
+                    if (petNameEl && !petNameEl.value) petNameEl.value = savedProfile.petName || '';
+                    if (petSpeciesEl && !petSpeciesEl.value) petSpeciesEl.value = savedProfile.petSpecies || '';
+                } catch (_) {}
+            }
+
             function openBookingModal(selectedPlan, suggestedAge) {
+                if (!PearlvetsAuth.requireLogin()) return;
                 if (!bookingModal) return;
                 if (selectedPlan && planSelect) {
                     planSelect.value = selectedPlan;
@@ -755,6 +888,7 @@
                 if (suggestedAge && ageInput && !ageInput.value.trim()) {
                     ageInput.value = suggestedAge;
                 }
+                prefillBookingFields();
                 bookingModal.classList.remove('hidden');
                 setTimeout(() => {
                     bookingModal.classList.remove('opacity-0');
@@ -792,19 +926,14 @@
                 });
             }
 
-            // Pre-fill saved client contact details if previously entered
-            try {
-                const savedProfile = JSON.parse(localStorage.getItem('pearlvets_client_profile') || '{}');
-                if (savedProfile.clientName) document.getElementById('pc-clientName').value = savedProfile.clientName;
-                if (savedProfile.phone) document.getElementById('pc-phone').value = savedProfile.phone;
-                if (savedProfile.email) document.getElementById('pc-email').value = savedProfile.email;
-                if (savedProfile.petName) document.getElementById('pc-petName').value = savedProfile.petName;
-                if (savedProfile.petSpecies) document.getElementById('pc-petSpecies').value = savedProfile.petSpecies;
-            } catch (_) {}
+            prefillBookingFields();
 
             if (bookingForm) {
                 bookingForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
+                    const authSession = PearlvetsAuth.requireLogin();
+                    if (!authSession) return;
+
                     formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
                     formStatus.textContent = '';
 
@@ -812,6 +941,7 @@
                     const rawDate = (formData.get('preferredDate') || '').toString().trim();
                     const [datePart, timePart] = rawDate.includes('T') ? rawDate.split('T') : [rawDate, ''];
                     const wellnessPlan = (formData.get('wellnessPlan') || 'Core & Non-Core Vaccinations').toString().trim();
+                    const petAge = (formData.get('petAge') || '').toString().trim();
                     const vaccineNotes = (formData.get('vaccineNotes') || '').toString().trim();
 
                     // Payload mapped directly to PortAPI `preventive` tab schema
@@ -820,6 +950,8 @@
                         requestType: 'preventive',
                         sourcePage: PEARLVETS_CONFIG.sourcePage,
                         pageTitle: document.title,
+                        username: authSession.username || '',
+                        passwordHash: authSession.passwordHash || '',
                         clientName: (formData.get('clientName') || '').toString().trim(),
                         petName: (formData.get('petName') || '').toString().trim(),
                         petSpecies: (formData.get('petSpecies') || '').toString().trim(),
@@ -830,13 +962,14 @@
                         appointmentDate: timePart ? `${datePart} ${timePart}` : datePart,
                         plan: wellnessPlan,
                         serviceFocus: wellnessPlan,
-                        petAge: (formData.get('petAge') || '').toString().trim(),
+                        petAge: petAge,
+                        preOpOrPrep: petAge,
                         vaccineNotes: vaccineNotes,
                         notes: vaccineNotes
                     };
 
                     try {
-                        localStorage.setItem('pearlvets_client_profile', JSON.stringify({
+                        localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify({
                             clientName: payload.clientName,
                             phone: payload.phone,
                             email: payload.email,
@@ -854,6 +987,7 @@
                         formStatus.textContent = result.message || 'Your Preventive Care booking has been submitted!';
                         formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                         bookingForm.reset();
+                        prefillBookingFields();
                         setTimeout(() => {
                             closeBookingModal();
                             formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
