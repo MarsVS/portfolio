@@ -568,12 +568,20 @@
 
     <!-- Hamburger Menu & GAS Backend Integration -->
     <script>
+        const DEPLOYED_PORTAPI_URL = 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec';
+
         const PEARLVETS_CONFIG = {
-            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || DEPLOYED_PORTAPI_URL,
             tabKey: 'surgery',
             sourcePage: 'sur.html',
             offlineQueueKey: 'pearlvets_pending_submissions_v1'
         };
+
+        function isValidApiUrl(url) {
+            return typeof url === 'string' &&
+                url.trim().startsWith('https://script.google.com/macros/s/') &&
+                url.trim().endsWith('/exec');
+        }
 
         function queueOfflineSubmission(payload) {
             try {
@@ -584,11 +592,11 @@
         }
 
         async function postToPortAPI(payload) {
-            if (!PEARLVETS_CONFIG.apiUrl || PEARLVETS_CONFIG.apiUrl === 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec') {
-                throw new Error('Configure PEARLVETS_CONFIG.apiUrl with your deployed GAS Web App URL.');
-            }
+            const targetUrl = isValidApiUrl(PEARLVETS_CONFIG.apiUrl)
+                ? PEARLVETS_CONFIG.apiUrl.trim()
+                : DEPLOYED_PORTAPI_URL;
 
-            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+            const response = await fetch(targetUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'text/plain;charset=utf-8'
@@ -614,7 +622,6 @@
         }
 
         async function flushOfflineQueue() {
-            if (!PEARLVETS_CONFIG.apiUrl || PEARLVETS_CONFIG.apiUrl === 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec') return;
             try {
                 const queue = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 if (!Array.isArray(queue) || queue.length === 0) return;
@@ -765,7 +772,7 @@
                     const fastingPreOp = (formData.get('fastingPreOp') || '').toString().trim();
                     const recoveryNotes = (formData.get('recoveryNotes') || '').toString().trim();
 
-                    // Payload mapped directly to PortAPI_6.txt `surgery` tab schema
+                    // Payload mapped directly to PortAPI `surgery` tab schema
                     const payload = {
                         type: 'surgery',
                         requestType: 'surgery',
