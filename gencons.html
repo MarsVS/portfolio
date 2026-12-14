@@ -41,7 +41,7 @@
     <!-- Header / Navigation -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            <!-- Brand Logo -->
+            <!-- Brand Logo (Unchanged) -->
             <a href="index.html" class="flex items-center">
                 <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
             </a>
@@ -108,7 +108,7 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Main Pages Group (8 Pages) -->
+                <!-- Main Pages Group -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">Main Pages</h3>
                     <ul class="space-y-1">
@@ -157,7 +157,7 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Veterinary Care & Services Group (10 Pages) -->
+                <!-- Veterinary Care & Services Group -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">Veterinary Care & Services</h3>
                     <ul class="space-y-1">
@@ -526,39 +526,110 @@
         </div>
     </div>
 
-    <!-- Hamburger Menu & Seamless Backend Data Handler -->
+    <!-- Hamburger Menu, Cross-Page Auth Sync & PortAPI Handler -->
     <script>
-        const DEPLOYED_PORTAPI_URL = 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec';
-
         const PEARLVETS_CONFIG = {
-            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || DEPLOYED_PORTAPI_URL,
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
             tabKey: 'general_consultation',
             sourcePage: 'gencons.html',
-            offlineQueueKey: 'pearlvets_pending_submissions_v1'
+            offlineQueueKey: 'pearlvets_pending_submissions_v1',
+            authSessionKey: 'pearlvets_auth_session_v1'
         };
 
-        function isValidApiUrl(url) {
-            return typeof url === 'string' &&
-                url.trim().startsWith('https://script.google.com/macros/s/') &&
-                url.trim().endsWith('/exec');
-        }
+        /* Shared Auth Helper (syncs with login/register modal on entry page via localStorage) */
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = localStorage.getItem(PEARLVETS_CONFIG.authSessionKey) || sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username) return parsed;
+                    }
+                    // Fallback compatibility if parent page stores username/passwordHash separately
+                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = localStorage.getItem('pearlvets_password_hash') || sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser) {
+                        return { username: legacyUser, passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            saveSession(sessionData) {
+                try {
+                    const normalized = {
+                        authenticated: true,
+                        username: sessionData.username || '',
+                        passwordHash: sessionData.passwordHash || '',
+                        fullName: sessionData.fullName || '',
+                        email: sessionData.email || '',
+                        phone: sessionData.phone || '',
+                        role: sessionData.role || 'client',
+                        loggedInAt: new Date().toISOString()
+                    };
+                    localStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    localStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        localStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    return normalized;
+                } catch (_) {
+                    return sessionData;
+                }
+            },
+
+            clearSession() {
+                try {
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            },
+
+            async login(username, password) {
+                const res = await postToPortAPI({
+                    action: 'login',
+                    username: String(username || '').trim(),
+                    password: String(password || '')
+                });
+                if (res && res.authenticated) {
+                    return this.saveSession(res);
+                }
+                throw new Error((res && res.message) || 'Invalid username or password.');
+            },
+
+            async register({ username, password, fullName, email, phone }) {
+                const res = await postToPortAPI({
+                    action: 'register',
+                    username: String(username || '').trim(),
+                    password: String(password || ''),
+                    fullName: String(fullName || '').trim(),
+                    email: String(email || '').trim(),
+                    phone: String(phone || '').trim()
+                });
+                if (res && res.authenticated) {
+                    return this.saveSession(res);
+                }
+                throw new Error((res && res.message) || 'Registration failed.');
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
 
         function queueOfflineSubmission(payload) {
             try {
                 const existing = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 existing.push({ queuedAt: new Date().toISOString(), payload });
                 localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(existing));
-            } catch (_) {
-                // Ignore storage quota errors
-            }
+            } catch (_) {}
         }
 
         async function postToPortAPI(payload) {
-            const targetUrl = isValidApiUrl(PEARLVETS_CONFIG.apiUrl)
-                ? PEARLVETS_CONFIG.apiUrl.trim()
-                : DEPLOYED_PORTAPI_URL;
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
+            }
 
-            const response = await fetch(targetUrl, {
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'text/plain;charset=utf-8'
@@ -584,6 +655,7 @@
         }
 
         async function flushOfflineQueue() {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) return;
             try {
                 const queue = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 if (!Array.isArray(queue) || queue.length === 0) return;
@@ -597,9 +669,7 @@
                     }
                 }
                 localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(remaining));
-            } catch (_) {
-                // Ignore queue sync errors
-            }
+            } catch (_) {}
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -661,14 +731,13 @@
                 });
             }
 
-            // Automatically close drawer when clicking any menu link inside it
             document.querySelectorAll('.drawer-link').forEach(link => {
                 link.addEventListener('click', () => {
                     closeMenu();
                 });
             });
 
-            // Seamless Booking Modal & PortAPI Integration
+            // Booking Modal & PortAPI Integration
             const bookingModal = document.getElementById('booking-modal');
             const bookingModalPanel = document.getElementById('booking-modal-panel');
             const bookingModalClose = document.getElementById('booking-modal-close');
@@ -677,8 +746,28 @@
             const formStatus = document.getElementById('gc-form-status');
             const submitBtn = document.getElementById('gc-submit-btn');
 
+            function prefillBookingFields() {
+                try {
+                    const authSession = PearlvetsAuth.getSession() || {};
+                    const savedProfile = JSON.parse(localStorage.getItem('pearlvets_client_profile') || '{}');
+
+                    const clientNameEl = document.getElementById('gc-clientName');
+                    const phoneEl = document.getElementById('gc-phone');
+                    const emailEl = document.getElementById('gc-email');
+                    const petNameEl = document.getElementById('gc-petName');
+                    const petSpeciesEl = document.getElementById('gc-petSpecies');
+
+                    if (clientNameEl && !clientNameEl.value) clientNameEl.value = authSession.fullName || savedProfile.clientName || '';
+                    if (phoneEl && !phoneEl.value) phoneEl.value = authSession.phone || savedProfile.phone || '';
+                    if (emailEl && !emailEl.value) emailEl.value = authSession.email || savedProfile.email || '';
+                    if (petNameEl && !petNameEl.value) petNameEl.value = savedProfile.petName || '';
+                    if (petSpeciesEl && !petSpeciesEl.value) petSpeciesEl.value = savedProfile.petSpecies || '';
+                } catch (_) {}
+            }
+
             function openBookingModal() {
                 if (!bookingModal) return;
+                prefillBookingFields();
                 bookingModal.classList.remove('hidden');
                 setTimeout(() => {
                     bookingModal.classList.remove('opacity-0');
@@ -716,15 +805,7 @@
                 });
             }
 
-            // Pre-fill saved non-sensitive client contact details if previously entered
-            try {
-                const savedProfile = JSON.parse(localStorage.getItem('pearlvets_client_profile') || '{}');
-                if (savedProfile.clientName) document.getElementById('gc-clientName').value = savedProfile.clientName;
-                if (savedProfile.phone) document.getElementById('gc-phone').value = savedProfile.phone;
-                if (savedProfile.email) document.getElementById('gc-email').value = savedProfile.email;
-                if (savedProfile.petName) document.getElementById('gc-petName').value = savedProfile.petName;
-                if (savedProfile.petSpecies) document.getElementById('gc-petSpecies').value = savedProfile.petSpecies;
-            } catch (_) {}
+            prefillBookingFields();
 
             if (bookingForm) {
                 bookingForm.addEventListener('submit', async (e) => {
@@ -736,12 +817,16 @@
                     const rawDate = (formData.get('preferredDate') || '').toString().trim();
                     const [datePart, timePart] = rawDate.includes('T') ? rawDate.split('T') : [rawDate, ''];
 
-                    // Payload aligned with PortAPI `general_consultation` schema
+                    // Attach active login/registration credentials from the parent page modal
+                    const authSession = PearlvetsAuth.getSession();
+
                     const payload = {
                         type: 'gencons',
                         requestType: 'general_consultation',
                         sourcePage: PEARLVETS_CONFIG.sourcePage,
                         pageTitle: document.title,
+                        username: authSession ? authSession.username : '',
+                        passwordHash: authSession ? authSession.passwordHash : '',
                         clientName: (formData.get('clientName') || '').toString().trim(),
                         petName: (formData.get('petName') || '').toString().trim(),
                         petSpecies: (formData.get('petSpecies') || '').toString().trim(),
