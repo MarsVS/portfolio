@@ -41,7 +41,7 @@
     <!-- Header / Navigation -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            <!-- Brand Logo (Unchanged) -->
+            <!-- Brand Logo -->
             <a href="index.html" class="flex items-center">
                 <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
             </a>
@@ -79,7 +79,7 @@
                     </a>
                 </div>
 
-                <!-- On-Page Navigation Links (Moved into Drawer) -->
+                <!-- On-Page Navigation Links -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">On This Page</h3>
                     <ul class="space-y-1">
@@ -526,14 +526,22 @@
         </div>
     </div>
 
-    <!-- Hamburger Menu & Seamless Backend Data Handler (No salts or secrets in frontend) -->
+    <!-- Hamburger Menu & Seamless Backend Data Handler -->
     <script>
+        const DEPLOYED_PORTAPI_URL = 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec';
+
         const PEARLVETS_CONFIG = {
-            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || DEPLOYED_PORTAPI_URL,
             tabKey: 'general_consultation',
             sourcePage: 'gencons.html',
             offlineQueueKey: 'pearlvets_pending_submissions_v1'
         };
+
+        function isValidApiUrl(url) {
+            return typeof url === 'string' &&
+                url.trim().startsWith('https://script.google.com/macros/s/') &&
+                url.trim().endsWith('/exec');
+        }
 
         function queueOfflineSubmission(payload) {
             try {
@@ -546,11 +554,11 @@
         }
 
         async function postToPortAPI(payload) {
-            if (!PEARLVETS_CONFIG.apiUrl || PEARLVETS_CONFIG.apiUrl === 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec') {
-                throw new Error('Configure PEARLVETS_CONFIG.apiUrl with your deployed PortAPI Web App URL.');
-            }
+            const targetUrl = isValidApiUrl(PEARLVETS_CONFIG.apiUrl)
+                ? PEARLVETS_CONFIG.apiUrl.trim()
+                : DEPLOYED_PORTAPI_URL;
 
-            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+            const response = await fetch(targetUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'text/plain;charset=utf-8'
@@ -576,7 +584,6 @@
         }
 
         async function flushOfflineQueue() {
-            if (!PEARLVETS_CONFIG.apiUrl || PEARLVETS_CONFIG.apiUrl === 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec') return;
             try {
                 const queue = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 if (!Array.isArray(queue) || queue.length === 0) return;
@@ -729,7 +736,7 @@
                     const rawDate = (formData.get('preferredDate') || '').toString().trim();
                     const [datePart, timePart] = rawDate.includes('T') ? rawDate.split('T') : [rawDate, ''];
 
-                    // Payload aligned with PortAPI_2.txt `general_consultation` schema without any client-side salt or credentials
+                    // Payload aligned with PortAPI `general_consultation` schema
                     const payload = {
                         type: 'gencons',
                         requestType: 'general_consultation',
