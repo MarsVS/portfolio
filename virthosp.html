@@ -65,13 +65,14 @@
 
             <!-- Header Action Items: User Avatar & Universal Hamburger Button -->
             <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-                <!-- User Profile Avatar -->
-                <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer hover:bg-slate-200 transition shrink-0" title="My Account">
+                <!-- User Profile Avatar (Opens Login / Registration Modal) -->
+                <button id="auth-modal-trigger" type="button" class="relative w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer hover:bg-brand-tealLight hover:text-brand-teal transition shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-teal" title="Sign In or Register">
                     <i class="fa-solid fa-user text-base"></i>
-                </div>
+                    <span id="auth-status-dot" class="hidden absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                </button>
 
                 <!-- Hamburger Menu Button (Visible across ALL screen sizes) -->
-                <button id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Navigation Menu" class="p-2.5 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-brand-teal focus:outline-none transition flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
                 </button>
             </div>
@@ -95,7 +96,7 @@
                     <a href="index.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Home</a>
                     <a href="about.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">About</a>
                     <a href="services.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Services</a>
-                     <!-- Highlighted active page link for Book Appointments -->
+                    <!-- Highlighted active page link for Virtual Hospital -->
                     <a href="virthosp.html" class="text-brand-teal font-semibold transition p-3 rounded-xl bg-brand-mint flex items-center justify-center space-x-2 text-center">
                         <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
                         <span>Virtual Hospital</span>
@@ -103,8 +104,6 @@
                     <a href="bookpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Book Appointments</a>
                     <a href="medrpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Medical Records</a>
                     <a href="virtcpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Virtual Consultations</a>
-                    
-                   
 
                     <a href="petpov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Pet Profile</a>
                     <a href="prepov.html" class="hover:text-brand-teal transition p-3 rounded-xl hover:bg-slate-50 block text-center">Prescriptions</a>
@@ -136,7 +135,19 @@
                     Access professional veterinary care, manage records, book appointments, consult online and more on our secure digital platform.
                 </p>
 
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 pt-4">
+                <!-- Account / Login Status Strip -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button id="hero-auth-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span id="hero-auth-label">Client Login / Register</span>
+                    </button>
+                    <span id="hero-session-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="hero-session-text">Signed in</span>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 pt-2">
                     
                     <a href="bookpov.html" class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center text-center justify-center hover:shadow-md transition cursor-pointer group">
                         <div class="w-10 h-10 rounded-lg bg-purple-50 text-brand-teal flex items-center justify-center mb-2 group-hover:scale-110 transition">
@@ -223,7 +234,7 @@
                         <div>
                             <div class="flex justify-between items-center pt-4 pb-3">
                                 <div>
-                                    <h2 class="text-base font-bold text-slate-900">Welcome, Sarah</h2>
+                                    <h2 id="preview-greeting" class="text-base font-bold text-slate-900">Welcome, Sarah</h2>
                                 </div>
                                 <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 border border-slate-200">
                                     <i class="fa-regular fa-bell text-xs"></i>
@@ -314,10 +325,10 @@
                                 <i class="fa-regular fa-comments text-sm"></i>
                                 <span>Messages</span>
                             </div>
-                            <div class="flex flex-col items-center hover:text-slate-600 cursor-pointer">
+                            <button id="preview-profile-btn" type="button" class="flex flex-col items-center hover:text-brand-teal cursor-pointer focus:outline-none">
                                 <i class="fa-regular fa-user text-sm"></i>
                                 <span>Profile</span>
-                            </div>
+                            </button>
                         </div>
 
                     </div>
@@ -328,21 +339,471 @@
         </div>
     </main>
 
-    <script>
-        // Navigation Toggle Script
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        const icon = btn.querySelector('i');
+    <!-- Login & Registration Modal -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="auth-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 transform scale-95 transition-transform duration-300">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-tealLight text-brand-teal flex items-center justify-center">
+                        <i class="fa-solid fa-paw text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900">Client Portal Sign In</h3>
+                        <p id="auth-modal-subtitle" class="text-xs text-slate-500">Sync credentials across Pearlvets bookings</p>
+                    </div>
+                </div>
+                <button id="auth-modal-close" type="button" aria-label="Close login modal" class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-            if (menu.classList.contains('hidden')) {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
+            <!-- Active Session Banner (Shown when already signed in) -->
+            <div id="auth-active-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-emerald-800 truncate" id="auth-active-user">Logged in</p>
+                    <p class="text-[11px] text-emerald-600 truncate" id="auth-active-meta">Credentials active for bookings</p>
+                </div>
+                <button id="auth-logout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 text-xs font-semibold hover:bg-rose-50 transition shrink-0 cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mt-5">
+                <button id="tab-login-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer">
+                    Sign In
+                </button>
+                <button id="tab-register-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username or Email *</label>
+                    <input id="login-username" name="username" type="text" required autocomplete="username" placeholder="Enter your username or email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="login-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <button id="login-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                </button>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="register-form" class="hidden mt-5 space-y-3.5">
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+                        <input id="reg-username" name="username" type="text" required autocomplete="username" placeholder="Choose username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-fullName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                        <input id="reg-fullName" name="fullName" type="text" required autocomplete="name" placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                        <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                    <div>
+                        <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                        <input id="reg-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+2547..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <div class="relative">
+                        <input id="reg-password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Create password (min. 6 chars)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <button type="button" data-toggle-pass="reg-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <i class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="register-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <button id="register-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Create Account & Continue</span>
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        const PEARLVETS_CONFIG = {
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
+            sourcePage: 'virthosp.html',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile'
+        };
+
+        async function postToPortAPI(payload) {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
             }
+
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(Object.assign({ sourcePage: PEARLVETS_CONFIG.sourcePage }, payload))
+            });
+
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (_) {
+                if (!response.ok) {
+                    throw new Error(`Server returned HTTP ${response.status}`);
+                }
+                result = { status: 'error', message: 'Invalid response from server.' };
+            }
+
+            if (result.status === 'error') {
+                throw new Error(result.message || 'Authentication request failed.');
+            }
+            return result;
+        }
+
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = localStorage.getItem(PEARLVETS_CONFIG.authSessionKey) || sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username) return parsed;
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            saveSession(sessionData) {
+                const normalized = {
+                    authenticated: true,
+                    username: (sessionData.username || '').trim(),
+                    passwordHash: (sessionData.passwordHash || '').trim(),
+                    fullName: (sessionData.fullName || '').trim(),
+                    email: (sessionData.email || '').trim(),
+                    phone: (sessionData.phone || '').trim(),
+                    role: (sessionData.role || 'client').trim(),
+                    loggedInAt: new Date().toISOString()
+                };
+                try {
+                    localStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    localStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        localStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    const existingProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                        clientName: normalized.fullName || existingProfile.clientName || '',
+                        email: normalized.email || existingProfile.email || '',
+                        phone: normalized.phone || existingProfile.phone || ''
+                    })));
+                } catch (_) {}
+                return normalized;
+            },
+
+            clearSession() {
+                try {
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            },
+
+            async login(username, password) {
+                const res = await postToPortAPI({
+                    action: 'login',
+                    username: String(username || '').trim(),
+                    password: String(password || '')
+                });
+                if (res && res.authenticated) {
+                    return this.saveSession(res);
+                }
+                throw new Error((res && res.message) || 'Invalid username or password.');
+            },
+
+            async register({ username, password, fullName, email, phone }) {
+                const res = await postToPortAPI({
+                    action: 'register',
+                    username: String(username || '').trim(),
+                    password: String(password || ''),
+                    fullName: String(fullName || '').trim(),
+                    email: String(email || '').trim(),
+                    phone: String(phone || '').trim()
+                });
+                if (res && res.authenticated) {
+                    return this.saveSession(res);
+                }
+                throw new Error((res && res.message) || 'Registration failed.');
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Navigation Toggle Script
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            const icon = btn.querySelector('i');
+
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+                if (menu.classList.contains('hidden')) {
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-xmark');
+                }
+            });
+
+            // Login & Registration Modal Elements
+            const authModal = document.getElementById('auth-modal');
+            const authModalPanel = document.getElementById('auth-modal-panel');
+            const authModalClose = document.getElementById('auth-modal-close');
+            const authTriggers = [
+                document.getElementById('auth-modal-trigger'),
+                document.getElementById('hero-auth-btn'),
+                document.getElementById('preview-profile-btn')
+            ].filter(Boolean);
+
+            const tabLoginBtn = document.getElementById('tab-login-btn');
+            const tabRegisterBtn = document.getElementById('tab-register-btn');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginStatus = document.getElementById('login-status');
+            const registerStatus = document.getElementById('register-status');
+            const loginSubmitBtn = document.getElementById('login-submit-btn');
+            const registerSubmitBtn = document.getElementById('register-submit-btn');
+
+            const activeBanner = document.getElementById('auth-active-banner');
+            const activeUserLabel = document.getElementById('auth-active-user');
+            const activeMetaLabel = document.getElementById('auth-active-meta');
+            const logoutBtn = document.getElementById('auth-logout-btn');
+
+            let pendingTargetHref = null;
+
+            function setAuthMode(mode) {
+                const isRegister = mode === 'register';
+                if (isRegister) {
+                    tabRegisterBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer';
+                    tabLoginBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                    registerForm.classList.remove('hidden');
+                    loginForm.classList.add('hidden');
+                    document.getElementById('auth-modal-title').textContent = 'Create Client Account';
+                    document.getElementById('auth-modal-subtitle').textContent = 'Register once and use across Pearlvets';
+                } else {
+                    tabLoginBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-brand-teal shadow-sm transition cursor-pointer';
+                    tabRegisterBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                    loginForm.classList.remove('hidden');
+                    registerForm.classList.add('hidden');
+                    document.getElementById('auth-modal-title').textContent = 'Client Portal Sign In';
+                    document.getElementById('auth-modal-subtitle').textContent = 'Sync credentials across Pearlvets bookings';
+                }
+            }
+
+            function syncSessionUI() {
+                const session = PearlvetsAuth.getSession();
+                const dot = document.getElementById('auth-status-dot');
+                const trigger = document.getElementById('auth-modal-trigger');
+                const heroLabel = document.getElementById('hero-auth-label');
+                const heroBadge = document.getElementById('hero-session-badge');
+                const heroBadgeText = document.getElementById('hero-session-text');
+                const previewGreeting = document.getElementById('preview-greeting');
+
+                if (session && session.username) {
+                    const displayName = session.fullName || session.username;
+                    const firstName = displayName.split(' ')[0];
+
+                    if (dot) dot.classList.remove('hidden');
+                    if (trigger) trigger.title = `Signed in as ${displayName} (${session.username})`;
+                    if (heroLabel) heroLabel.textContent = `Account: ${displayName}`;
+                    if (heroBadge && heroBadgeText) {
+                        heroBadge.classList.remove('hidden');
+                        heroBadgeText.textContent = `@${session.username}`;
+                    }
+                    if (previewGreeting) {
+                        previewGreeting.textContent = `Welcome, ${firstName}`;
+                    }
+                    if (activeBanner) {
+                        activeBanner.classList.remove('hidden');
+                        activeUserLabel.textContent = `${displayName} (@${session.username})`;
+                        activeMetaLabel.textContent = session.email || 'Session synced for bookings';
+                    }
+                } else {
+                    if (dot) dot.classList.add('hidden');
+                    if (trigger) trigger.title = 'Sign In or Register';
+                    if (heroLabel) heroLabel.textContent = 'Client Login / Register';
+                    if (heroBadge) heroBadge.classList.add('hidden');
+                    if (previewGreeting) previewGreeting.textContent = 'Welcome, Sarah';
+                    if (activeBanner) activeBanner.classList.add('hidden');
+                }
+            }
+
+            function openAuthModal(mode = 'login', targetHref = null) {
+                pendingTargetHref = targetHref;
+                setAuthMode(mode);
+                loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                authModal.classList.remove('hidden');
+                setTimeout(() => {
+                    authModal.classList.remove('opacity-0');
+                    authModalPanel.classList.remove('scale-95');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeAuthModal() {
+                authModalPanel.classList.add('scale-95');
+                authModal.classList.add('opacity-0');
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => {
+                    authModal.classList.add('hidden');
+                }, 300);
+            }
+
+            authTriggers.forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    openAuthModal('login', null);
+                });
+            });
+
+            if (tabLoginBtn) tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+            if (tabRegisterBtn) tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+            if (authModalClose) authModalClose.addEventListener('click', closeAuthModal);
+            if (authModal) {
+                authModal.addEventListener('click', (e) => {
+                    if (e.target === authModal) closeAuthModal();
+                });
+            }
+
+            // Password visibility toggles
+            document.querySelectorAll('[data-toggle-pass]').forEach(toggleBtn => {
+                toggleBtn.addEventListener('click', () => {
+                    const inputId = toggleBtn.getAttribute('data-toggle-pass');
+                    const input = document.getElementById(inputId);
+                    const iconEl = toggleBtn.querySelector('i');
+                    if (!input) return;
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    if (iconEl) {
+                        iconEl.classList.toggle('fa-eye', !show);
+                        iconEl.classList.toggle('fa-eye-slash', show);
+                    }
+                });
+            });
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    PearlvetsAuth.clearSession();
+                    syncSessionUI();
+                    loginStatus.textContent = 'You have signed out.';
+                    loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-slate-100 text-slate-700';
+                });
+            }
+
+            function finishAuthAndNavigate(session, statusEl) {
+                syncSessionUI();
+                statusEl.textContent = `Welcome, ${session.fullName || session.username}! Credentials matched and saved.`;
+                statusEl.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                const nextHref = pendingTargetHref;
+                pendingTargetHref = null;
+                setTimeout(() => {
+                    closeAuthModal();
+                    if (nextHref) {
+                        window.location.href = nextHref;
+                    }
+                }, 900);
+            }
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    loginStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    const data = new FormData(loginForm);
+                    const username = (data.get('username') || '').toString().trim();
+                    const password = (data.get('password') || '').toString();
+
+                    loginSubmitBtn.disabled = true;
+                    const prevHtml = loginSubmitBtn.innerHTML;
+                    loginSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Verifying...</span>';
+
+                    try {
+                        const session = await PearlvetsAuth.login(username, password);
+                        loginForm.reset();
+                        finishAuthAndNavigate(session, loginStatus);
+                    } catch (err) {
+                        loginStatus.textContent = err.message || 'Invalid username or password.';
+                        loginStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        loginSubmitBtn.disabled = false;
+                        loginSubmitBtn.innerHTML = prevHtml;
+                    }
+                });
+            }
+
+            if (registerForm) {
+                registerForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    registerStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    const data = new FormData(registerForm);
+                    const username = (data.get('username') || '').toString().trim();
+                    const fullName = (data.get('fullName') || '').toString().trim();
+                    const email = (data.get('email') || '').toString().trim();
+                    const phone = (data.get('phone') || '').toString().trim();
+                    const password = (data.get('password') || '').toString();
+
+                    registerSubmitBtn.disabled = true;
+                    const prevHtml = registerSubmitBtn.innerHTML;
+                    registerSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Creating account...</span>';
+
+                    try {
+                        const session = await PearlvetsAuth.register({ username, fullName, email, phone, password });
+                        registerForm.reset();
+                        finishAuthAndNavigate(session, registerStatus);
+                    } catch (err) {
+                        registerStatus.textContent = err.message || 'Unable to register account.';
+                        registerStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    } finally {
+                        registerSubmitBtn.disabled = false;
+                        registerSubmitBtn.innerHTML = prevHtml;
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && authModal && !authModal.classList.contains('hidden')) {
+                    closeAuthModal();
+                }
+            });
+
+            syncSessionUI();
         });
     </script>
 </body>
