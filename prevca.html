@@ -382,7 +382,7 @@
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Growth & nutrition consultation</li>
                         </ul>
                     </div>
-                    <a href="#book" class="w-full py-3 text-center rounded-xl font-semibold bg-brand-100 text-brand-700 hover:bg-brand-200 transition-colors">Select Plan</a>
+                    <a href="#book" data-plan="Puppy & Kitten Plan" data-age="Puppy / Kitten (0 - 1 Year)" class="w-full py-3 text-center rounded-xl font-semibold bg-brand-100 text-brand-700 hover:bg-brand-200 transition-colors">Select Plan</a>
                 </div>
 
                 <!-- Adult Plan -->
@@ -402,7 +402,7 @@
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Dental health screening</li>
                         </ul>
                     </div>
-                    <a href="#book" class="w-full py-3 text-center rounded-xl font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-md">Select Plan</a>
+                    <a href="#book" data-plan="Adult Wellness Plan" data-age="Adult (1 - 7 Years)" class="w-full py-3 text-center rounded-xl font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-md">Select Plan</a>
                 </div>
 
                 <!-- Senior Plan -->
@@ -419,7 +419,7 @@
                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-600"></i> Joint & mobility management</li>
                         </ul>
                     </div>
-                    <a href="#book" class="w-full py-3 text-center rounded-xl font-semibold bg-brand-100 text-brand-700 hover:bg-brand-200 transition-colors">Select Plan</a>
+                    <a href="#book" data-plan="Senior Care Plan" data-age="Senior (7+ Years)" class="w-full py-3 text-center rounded-xl font-semibold bg-brand-100 text-brand-700 hover:bg-brand-200 transition-colors">Select Plan</a>
                 </div>
             </div>
         </section>
@@ -504,8 +504,165 @@
         </div>
     </footer>
 
-    <!-- Hamburger Menu Interactive Logic -->
+    <!-- Preventive Care Booking Modal -->
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="booking-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 transform scale-95 transition-transform duration-300">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-syringe"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Book Preventive Care</h3>
+                        <p class="text-xs text-slate-500">Vaccinations, Parasite Control & Wellness Plans</p>
+                    </div>
+                </div>
+                <button id="booking-modal-close" type="button" aria-label="Close booking modal" class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="prevca-booking-form" class="mt-5 space-y-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="pc-clientName" class="block text-xs font-semibold text-slate-700 mb-1">Client Name *</label>
+                        <input id="pc-clientName" name="clientName" type="text" required placeholder="Full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label for="pc-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                        <input id="pc-phone" name="phone" type="tel" required placeholder="+2547..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="pc-petName" class="block text-xs font-semibold text-slate-700 mb-1">Pet Name *</label>
+                        <input id="pc-petName" name="petName" type="text" required placeholder="e.g. Bella" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label for="pc-petSpecies" class="block text-xs font-semibold text-slate-700 mb-1">Species / Breed *</label>
+                        <input id="pc-petSpecies" name="petSpecies" type="text" required placeholder="e.g. Cat / Domestic Shorthair" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="pc-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                        <input id="pc-email" name="email" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label for="pc-preferredDate" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Date & Time *</label>
+                        <input id="pc-preferredDate" name="preferredDate" type="datetime-local" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="pc-wellnessPlan" class="block text-xs font-semibold text-slate-700 mb-1">Wellness Plan / Service</label>
+                        <select id="pc-wellnessPlan" name="wellnessPlan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Core & Non-Core Vaccinations">Core & Non-Core Vaccinations</option>
+                            <option value="Puppy & Kitten Plan">Puppy & Kitten Plan</option>
+                            <option value="Adult Wellness Plan">Adult Wellness Plan</option>
+                            <option value="Senior Care Plan">Senior Care Plan</option>
+                            <option value="Parasite Prevention & Deworming">Parasite Prevention & Deworming</option>
+                            <option value="Microchipping & Screening">Microchipping & Screening</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="pc-petAge" class="block text-xs font-semibold text-slate-700 mb-1">Pet Age / Life Stage</label>
+                        <input id="pc-petAge" name="petAge" type="text" placeholder="e.g. 4 months / Adult (3 yrs)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="pc-vaccineNotes" class="block text-xs font-semibold text-slate-700 mb-1">Vaccine / Parasite History & Notes</label>
+                    <textarea id="pc-vaccineNotes" name="vaccineNotes" rows="3" placeholder="Past vaccines (Rabies, DHPP, FVRCP), last deworming/flea date, or travel/boarding needs..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+
+                <div id="pc-form-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" id="booking-modal-cancel" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" id="pc-submit-btn" class="px-6 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-md hover:bg-brand-700 transition-colors inline-flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Submit Booking</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hamburger Menu & GAS Backend Data Handler -->
     <script>
+        const PEARLVETS_CONFIG = {
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
+            tabKey: 'preventive',
+            sourcePage: 'prevca.html',
+            offlineQueueKey: 'pearlvets_pending_submissions_v1'
+        };
+
+        function queueOfflineSubmission(payload) {
+            try {
+                const existing = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
+                existing.push({ queuedAt: new Date().toISOString(), payload });
+                localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(existing));
+            } catch (_) {
+                // Ignore storage quota errors
+            }
+        }
+
+        async function postToPortAPI(payload) {
+            if (!PEARLVETS_CONFIG.apiUrl || PEARLVETS_CONFIG.apiUrl === 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec') {
+                throw new Error('Configure PEARLVETS_CONFIG.apiUrl with your deployed GAS Web App URL.');
+            }
+
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (_) {
+                if (!response.ok) {
+                    throw new Error(`Server returned HTTP ${response.status}`);
+                }
+                result = { status: 'success', message: 'Submission recorded.' };
+            }
+
+            if (result.status === 'error') {
+                throw new Error(result.message || 'Unable to process submission.');
+            }
+            return result;
+        }
+
+        async function flushOfflineQueue() {
+            if (!PEARLVETS_CONFIG.apiUrl || PEARLVETS_CONFIG.apiUrl === 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec') return;
+            try {
+                const queue = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
+                if (!Array.isArray(queue) || queue.length === 0) return;
+
+                const remaining = [];
+                for (const item of queue) {
+                    try {
+                        await postToPortAPI(item.payload);
+                    } catch (_) {
+                        remaining.push(item);
+                    }
+                }
+                localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(remaining));
+            } catch (_) {
+                // Ignore queue sync errors
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const toggleBtn = document.getElementById('menu-toggle-btn');
             const drawerOverlay = document.getElementById('drawer-overlay');
@@ -565,16 +722,161 @@
                 });
             }
 
-            // Automatically close drawer when clicking any link inside it
+            // Automatically close drawer when clicking any menu link inside it
             document.querySelectorAll('.drawer-link').forEach(link => {
                 link.addEventListener('click', () => {
                     closeMenu();
                 });
             });
 
+            // Preventive Care Booking Modal & GAS Integration
+            const bookingModal = document.getElementById('booking-modal');
+            const bookingModalPanel = document.getElementById('booking-modal-panel');
+            const bookingModalClose = document.getElementById('booking-modal-close');
+            const bookingModalCancel = document.getElementById('booking-modal-cancel');
+            const bookingForm = document.getElementById('prevca-booking-form');
+            const formStatus = document.getElementById('pc-form-status');
+            const submitBtn = document.getElementById('pc-submit-btn');
+            const planSelect = document.getElementById('pc-wellnessPlan');
+            const ageInput = document.getElementById('pc-petAge');
+
+            function openBookingModal(selectedPlan, suggestedAge) {
+                if (!bookingModal) return;
+                if (selectedPlan && planSelect) {
+                    planSelect.value = selectedPlan;
+                }
+                if (suggestedAge && ageInput && !ageInput.value.trim()) {
+                    ageInput.value = suggestedAge;
+                }
+                bookingModal.classList.remove('hidden');
+                setTimeout(() => {
+                    bookingModal.classList.remove('opacity-0');
+                    bookingModalPanel.classList.remove('scale-95');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeBookingModal() {
+                if (!bookingModal) return;
+                bookingModalPanel.classList.add('scale-95');
+                bookingModal.classList.add('opacity-0');
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => {
+                    bookingModal.classList.add('hidden');
+                }, 300);
+            }
+
+            document.querySelectorAll('a[href="#book"]').forEach(trigger => {
+                trigger.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const bookSection = document.getElementById('book');
+                    if (bookSection) {
+                        bookSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    openBookingModal(trigger.getAttribute('data-plan'), trigger.getAttribute('data-age'));
+                });
+            });
+
+            if (bookingModalClose) bookingModalClose.addEventListener('click', closeBookingModal);
+            if (bookingModalCancel) bookingModalCancel.addEventListener('click', closeBookingModal);
+            if (bookingModal) {
+                bookingModal.addEventListener('click', (e) => {
+                    if (e.target === bookingModal) closeBookingModal();
+                });
+            }
+
+            // Pre-fill saved client contact details if previously entered
+            try {
+                const savedProfile = JSON.parse(localStorage.getItem('pearlvets_client_profile') || '{}');
+                if (savedProfile.clientName) document.getElementById('pc-clientName').value = savedProfile.clientName;
+                if (savedProfile.phone) document.getElementById('pc-phone').value = savedProfile.phone;
+                if (savedProfile.email) document.getElementById('pc-email').value = savedProfile.email;
+                if (savedProfile.petName) document.getElementById('pc-petName').value = savedProfile.petName;
+                if (savedProfile.petSpecies) document.getElementById('pc-petSpecies').value = savedProfile.petSpecies;
+            } catch (_) {}
+
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    formStatus.textContent = '';
+
+                    const formData = new FormData(bookingForm);
+                    const rawDate = (formData.get('preferredDate') || '').toString().trim();
+                    const [datePart, timePart] = rawDate.includes('T') ? rawDate.split('T') : [rawDate, ''];
+                    const wellnessPlan = (formData.get('wellnessPlan') || 'Core & Non-Core Vaccinations').toString().trim();
+                    const vaccineNotes = (formData.get('vaccineNotes') || '').toString().trim();
+
+                    // Payload mapped directly to PortAPI_3.txt `preventive` tab schema
+                    const payload = {
+                        type: 'preventive',
+                        requestType: 'preventive',
+                        sourcePage: PEARLVETS_CONFIG.sourcePage,
+                        pageTitle: document.title,
+                        clientName: (formData.get('clientName') || '').toString().trim(),
+                        petName: (formData.get('petName') || '').toString().trim(),
+                        petSpecies: (formData.get('petSpecies') || '').toString().trim(),
+                        phone: (formData.get('phone') || '').toString().trim(),
+                        email: (formData.get('email') || '').toString().trim(),
+                        preferredDate: datePart,
+                        preferredTime: timePart,
+                        appointmentDate: timePart ? `${datePart} ${timePart}` : datePart,
+                        plan: wellnessPlan,
+                        serviceFocus: wellnessPlan,
+                        petAge: (formData.get('petAge') || '').toString().trim(),
+                        vaccineNotes: vaccineNotes,
+                        notes: vaccineNotes
+                    };
+
+                    try {
+                        localStorage.setItem('pearlvets_client_profile', JSON.stringify({
+                            clientName: payload.clientName,
+                            phone: payload.phone,
+                            email: payload.email,
+                            petName: payload.petName,
+                            petSpecies: payload.petSpecies
+                        }));
+                    } catch (_) {}
+
+                    submitBtn.disabled = true;
+                    const originalBtnHtml = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Submitting...</span>';
+
+                    try {
+                        const result = await postToPortAPI(payload);
+                        formStatus.textContent = result.message || 'Your Preventive Care booking has been submitted!';
+                        formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        bookingForm.reset();
+                        setTimeout(() => {
+                            closeBookingModal();
+                            formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                        }, 1800);
+                    } catch (err) {
+                        if (!navigator.onLine) {
+                            queueOfflineSubmission(payload);
+                            formStatus.textContent = 'You appear to be offline. Your booking was saved locally and will sync automatically once connected.';
+                            formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+                        } else {
+                            formStatus.textContent = err.message || 'Submission failed. Please try again or call +254741088855.';
+                            formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                        }
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnHtml;
+                    }
+                });
+            }
+
+            window.addEventListener('online', flushOfflineQueue);
+            flushOfflineQueue();
+
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true') {
-                    closeMenu();
+                if (e.key === 'Escape') {
+                    if (bookingModal && !bookingModal.classList.contains('hidden')) {
+                        closeBookingModal();
+                    } else if (toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true') {
+                        closeMenu();
+                    }
                 }
             });
         });
