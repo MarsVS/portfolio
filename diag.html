@@ -4,6 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diagnostics | Lab, Imaging & Advanced Tests | Pearlvets</title>
+
+    <!-- Immediate Auth Guard: Prevent viewing diag.html without login -->
+    <script>
+        (function enforceLoginBeforeView() {
+            const AUTH_SESSION_KEY = 'pearlvets_auth_session_v1';
+            const LOGIN_PAGE = 'virthosp.html';
+            const REDIRECT_KEY = 'pearlvets_post_login_redirect';
+
+            let hasSession = false;
+            try {
+                const raw = localStorage.getItem(AUTH_SESSION_KEY) || sessionStorage.getItem(AUTH_SESSION_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.username && parsed.authenticated !== false) {
+                        hasSession = true;
+                    }
+                }
+                if (!hasSession) {
+                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        hasSession = true;
+                    }
+                }
+            } catch (_) {
+                hasSession = false;
+            }
+
+            if (!hasSession) {
+                try {
+                    localStorage.setItem(REDIRECT_KEY, window.location.pathname.split('/').pop() || 'diag.html');
+                } catch (_) {}
+                document.documentElement.style.display = 'none';
+                window.location.replace(LOGIN_PAGE);
+            }
+        })();
+    </script>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -26,7 +63,7 @@
                             100: '#fae8ff',
                             200: '#f5d0fe',
                             500: '#a824cb',
-                            600: '#8f1eae',
+                            600: '#8f1eae', // Primary color
                             700: '#76168e',
                             900: '#4f115e',
                         }
@@ -36,140 +73,149 @@
         }
     </script>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased flex flex-col min-h-screen">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased flex flex-col min-h-screen relative">
 
     <!-- Header / Navigation -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            <!-- Brand Logo (Left Side) -->
+            <!-- Brand Logo (Unchanged) -->
             <a href="index.html" class="flex items-center flex-shrink-0 group">
-                <img src="images/logo.png" 
-                     onerror="this.onerror=null; this.src='https://placehold.co/220x72/8f1eae/ffffff?text=Pearlvets';" 
-                     alt="Pearlvets Logo" 
+                <img src="images/logo.png"
+                     onerror="this.onerror=null; this.src='https://placehold.co/220x72/8f1eae/ffffff?text=Pearlvets';"
+                     alt="Pearlvets Logo"
                      class="h-[72px] w-auto object-contain transition-transform group-hover:scale-105">
             </a>
 
-            <!-- Hamburger Button (Right Side - Across ALL displays, no text label) -->
-            <button id="hamburger-btn" type="button" aria-label="Open Navigation Menu" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-brand-600 transition-colors border border-slate-200/80 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <i class="fa-solid fa-bars text-xl"></i>
+            <!-- Hamburger Button Trigger (Visible on ALL Displays) -->
+            <button id="menu-toggle-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="p-2.5 rounded-xl text-slate-700 hover:text-brand-600 hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all flex items-center justify-center border border-slate-200 cursor-pointer">
+                <i id="menu-icon-open" class="fa-solid fa-bars text-xl"></i>
+                <i id="menu-icon-close" class="fa-solid fa-xmark text-xl hidden"></i>
             </button>
         </div>
     </header>
 
-    <!-- Hamburger Navigation Drawer Overlay -->
-    <div id="menu-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden transition-opacity duration-300"></div>
+    <!-- Global Off-Canvas Hamburger Menu Drawer (ALL Displays) -->
+    <div id="drawer-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300">
+        <div id="drawer-panel" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out">
 
-    <!-- Hamburger Navigation Drawer -->
-    <aside id="menu-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-sm bg-white z-50 transform translate-x-full transition-transform duration-300 ease-in-out shadow-2xl flex flex-col">
-        <!-- Drawer Header (No Logo) -->
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
-            <div class="flex items-center gap-2.5 text-slate-800 font-bold text-lg">
-                <i class="fa-solid fa-bars-staggered text-brand-600"></i>
-                <span>Navigation Menu</span>
+            <!-- Drawer Header -->
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-bars-staggered text-brand-600 text-lg"></i>
+                    <span class="font-bold text-slate-800 text-lg"> Navigation Menu</span>
+                </div>
+                <button id="drawer-close-btn" type="button" aria-label="Close navigation menu" class="w-9 h-9 rounded-xl bg-white text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
             </div>
-            <button id="close-menu-btn" type="button" aria-label="Close Menu" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors focus:outline-none">
-                <i class="fa-solid fa-xmark text-xl"></i>
-            </button>
-        </div>
 
-        <!-- Scrollable Drawer Links Menu -->
-        <div class="flex-grow overflow-y-auto p-5 space-y-6">
+            <!-- Drawer Content Container -->
+            <div class="flex-grow overflow-y-auto p-5 space-y-6">
 
-            <!-- Booking CTA Button -->
-            <div>
-                <a href="#book" class="drawer-link flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-semibold text-sm bg-brand-600 text-white shadow-md hover:bg-brand-700 transition-all hover:shadow-lg">
-                    <i class="fa-solid fa-calendar-check"></i> Book Diagnostic Workup
+                <!-- Booking CTA Button -->
+                <div>
+                    <a href="#book" class="drawer-link flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-semibold text-sm bg-brand-600 text-white shadow-md hover:bg-brand-700 transition-all hover:shadow-lg">
+                        <i class="fa-solid fa-calendar-check"></i> Book Diagnostic Workup
+                    </a>
+                </div>
+
+                <!-- On-Page Section Links -->
+                <div class="pt-2 border-t border-slate-100">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-2">On This Page</h3>
+                    <div class="space-y-1">
+                        <a href="#overview" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-circle-info text-brand-500 w-5 text-center"></i> Overview
+                        </a>
+                        <a href="#capabilities" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-microscope text-brand-500 w-5 text-center"></i> Lab & Imaging
+                        </a>
+                        <a href="#process" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-list-check text-brand-500 w-5 text-center"></i> Process
+                        </a>
+                        <a href="#faq" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-circle-question text-brand-500 w-5 text-center"></i> FAQs
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Main Navigation Pages -->
+                <div class="pt-4 border-t border-slate-100">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-2">Main Pages</h3>
+                    <div class="space-y-1">
+                        <a href="index.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-house text-brand-500 w-5 text-center"></i> Home
+                        </a>
+                        <a href="about.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-address-card text-brand-500 w-5 text-center"></i> About
+                        </a>
+                        <a href="services.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-hand-holding-medical text-brand-500 w-5 text-center"></i> Services
+                        </a>
+                        <a href="virthosp.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-hospital text-brand-500 w-5 text-center"></i> Virtual Hospital
+                        </a>
+                        <a href="articles.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-newspaper text-brand-500 w-5 text-center"></i> Publications
+                        </a>
+                        <a href="gallery.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-images text-brand-500 w-5 text-center"></i> Portfolio
+                        </a>
+                        <a href="contact.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-envelope text-brand-500 w-5 text-center"></i> Contact
+                        </a>
+                        <a href="virtconsul.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-video text-brand-500 w-5 text-center"></i> Book a Consultation
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Veterinary Care & Services Pages -->
+                <div class="pt-4 border-t border-slate-100">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-2">Veterinary Care & Services</h3>
+                    <div class="space-y-1">
+                        <a href="gencons.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-stethoscope text-brand-500 w-5 text-center"></i> General Consultations
+                        </a>
+                        <a href="prevca.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-shield-heart text-brand-500 w-5 text-center"></i> Preventive Care
+                        </a>
+                        <a href="diag.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-brand-700 bg-brand-50 shadow-sm border border-brand-100">
+                            <i class="fa-solid fa-magnifying-glass-chart text-brand-600 w-5 text-center"></i> Diagnostics
+                        </a>
+                        <a href="sur.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-user-nurse text-brand-500 w-5 text-center"></i> Surgery
+                        </a>
+                        <a href="den.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-tooth text-brand-500 w-5 text-center"></i> Dental Care
+                        </a>
+                        <a href="int.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-heart-pulse text-brand-500 w-5 text-center"></i> Internal Medicine
+                        </a>
+                        <a href="rep.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-dna text-brand-500 w-5 text-center"></i> Reproductive Care
+                        </a>
+                        <a href="nut.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-apple-whole text-brand-500 w-5 text-center"></i> Nutrition and Wellness
+                        </a>
+                        <a href="emer.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-truck-medical text-brand-500 w-5 text-center"></i> Emergency Care
+                        </a>
+                        <a href="hom.html" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <i class="fa-solid fa-house-medical text-brand-500 w-5 text-center"></i> Home and Mobile Visits
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drawer Footer -->
+            <div class="p-5 border-t border-slate-100 bg-slate-50 text-center">
+                <a href="virtconsul.html" class="drawer-link w-full py-3 px-4 rounded-xl bg-brand-600 text-white font-semibold shadow-sm hover:bg-brand-700 transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-calendar-plus"></i> Book Appointment
                 </a>
             </div>
 
-            <!-- On-Page Section Links -->
-            <div class="pt-2 border-t border-slate-100">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-2">On This Page</h3>
-                <div class="space-y-1">
-                    <a href="#overview" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-circle-info text-brand-500 w-5 text-center"></i> Overview
-                    </a>
-                    <a href="#capabilities" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-microscope text-brand-500 w-5 text-center"></i> Lab & Imaging
-                    </a>
-                    <a href="#process" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-list-check text-brand-500 w-5 text-center"></i> Process
-                    </a>
-                    <a href="#faq" class="drawer-link flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-circle-question text-brand-500 w-5 text-center"></i> FAQs
-                    </a>
-                </div>
-            </div>
-
-            <!-- Main Navigation Pages -->
-            <div class="pt-4 border-t border-slate-100">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-2">Main Pages</h3>
-                <div class="space-y-1">
-                    <a href="index.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-house text-brand-500 w-5 text-center"></i> Home
-                    </a>
-                    <a href="about.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-address-card text-brand-500 w-5 text-center"></i> About
-                    </a>
-                    <a href="services.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-hand-holding-medical text-brand-500 w-5 text-center"></i> Services
-                    </a>
-                    <a href="virthosp.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-hospital text-brand-500 w-5 text-center"></i> Virtual Hospital
-                    </a>
-                    <a href="articles.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-newspaper text-brand-500 w-5 text-center"></i> Publications
-                    </a>
-                    <a href="gallery.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-images text-brand-500 w-5 text-center"></i> Portfolio
-                    </a>
-                    <a href="contact.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-envelope text-brand-500 w-5 text-center"></i> Contact
-                    </a>
-                    <a href="virtconsul.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-video text-brand-500 w-5 text-center"></i> Book a Consultation
-                    </a>
-                </div>
-            </div>
-
-            <!-- Veterinary Care & Services Pages -->
-            <div class="pt-4 border-t border-slate-100">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-2">Veterinary Care & Services</h3>
-                <div class="space-y-1">
-                    <a href="gencons.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-stethoscope text-brand-500 w-5 text-center"></i> General Consultations
-                    </a>
-                    <a href="prevca.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-shield-heart text-brand-500 w-5 text-center"></i> Preventive Care
-                    </a>
-                    <a href="diag.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-brand-700 bg-brand-50 shadow-sm border border-brand-100">
-                        <i class="fa-solid fa-magnifying-glass-chart text-brand-600 w-5 text-center"></i> Diagnostics
-                    </a>
-                    <a href="sur.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-user-nurse text-brand-500 w-5 text-center"></i> Surgery
-                    </a>
-                    <a href="den.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-tooth text-brand-500 w-5 text-center"></i> Dental Care
-                    </a>
-                    <a href="int.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-heart-pulse text-brand-500 w-5 text-center"></i> Internal Medicine
-                    </a>
-                    <a href="rep.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-dna text-brand-500 w-5 text-center"></i> Reproductive Care
-                    </a>
-                    <a href="nut.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-apple-whole text-brand-500 w-5 text-center"></i> Nutrition and Wellness
-                    </a>
-                    <a href="emer.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-truck-medical text-brand-500 w-5 text-center"></i> Emergency Care
-                    </a>
-                    <a href="hom.html" class="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
-                        <i class="fa-solid fa-house-medical text-brand-500 w-5 text-center"></i> Home and Mobile Visits
-                    </a>
-                </div>
-            </div>
         </div>
-    </aside>
+    </div>
 
     <!-- Main Content Body -->
     <main class="flex-grow">
@@ -546,39 +592,114 @@
         </div>
     </div>
 
-    <!-- JavaScript for Navigation Drawer & GAS Backend Integration -->
+    <!-- Hamburger Menu, Cross-Page Auth Guard & PortAPI Handler -->
     <script>
-        const DEPLOYED_PORTAPI_URL = 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec';
-
         const PEARLVETS_CONFIG = {
-            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || DEPLOYED_PORTAPI_URL,
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
             tabKey: 'diagnostics',
             sourcePage: 'diag.html',
-            offlineQueueKey: 'pearlvets_pending_submissions_v1'
+            loginPage: 'virthosp.html',
+            offlineQueueKey: 'pearlvets_pending_submissions_v1',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile',
+            redirectKey: 'pearlvets_post_login_redirect'
         };
 
-        function isValidApiUrl(url) {
-            return typeof url === 'string' &&
-                url.trim().startsWith('https://script.google.com/macros/s/') &&
-                url.trim().endsWith('/exec');
-        }
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = localStorage.getItem(PEARLVETS_CONFIG.authSessionKey) || sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
+                    }
+                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = localStorage.getItem('pearlvets_password_hash') || sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            requireLogin() {
+                const session = this.getSession();
+                if (!session || !session.username) {
+                    try {
+                        localStorage.setItem(PEARLVETS_CONFIG.redirectKey, PEARLVETS_CONFIG.sourcePage);
+                    } catch (_) {}
+                    document.documentElement.style.display = 'none';
+                    window.location.replace(PEARLVETS_CONFIG.loginPage);
+                    return null;
+                }
+                document.documentElement.style.display = '';
+                return session;
+            },
+
+            saveSession(sessionData) {
+                try {
+                    const normalized = {
+                        authenticated: true,
+                        username: (sessionData.username || '').trim(),
+                        passwordHash: (sessionData.passwordHash || '').trim(),
+                        fullName: (sessionData.fullName || '').trim(),
+                        email: (sessionData.email || '').trim(),
+                        phone: (sessionData.phone || '').trim(),
+                        role: (sessionData.role || 'client').trim(),
+                        loggedInAt: new Date().toISOString()
+                    };
+                    localStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    localStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        localStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    const existingProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                        clientName: normalized.fullName || existingProfile.clientName || '',
+                        email: normalized.email || existingProfile.email || '',
+                        phone: normalized.phone || existingProfile.phone || ''
+                    })));
+                    return normalized;
+                } catch (_) {
+                    return sessionData;
+                }
+            },
+
+            clearSession() {
+                try {
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        // Re-check session if user navigates back via browser history (bfcache) or switches tabs
+        window.addEventListener('pageshow', () => {
+            PearlvetsAuth.requireLogin();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                PearlvetsAuth.requireLogin();
+            }
+        });
 
         function queueOfflineSubmission(payload) {
             try {
                 const existing = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 existing.push({ queuedAt: new Date().toISOString(), payload });
                 localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(existing));
-            } catch (_) {
-                // Ignore storage quota errors
-            }
+            } catch (_) {}
         }
 
         async function postToPortAPI(payload) {
-            const targetUrl = isValidApiUrl(PEARLVETS_CONFIG.apiUrl)
-                ? PEARLVETS_CONFIG.apiUrl.trim()
-                : DEPLOYED_PORTAPI_URL;
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
+            }
 
-            const response = await fetch(targetUrl, {
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'text/plain;charset=utf-8'
@@ -604,6 +725,7 @@
         }
 
         async function flushOfflineQueue() {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) return;
             try {
                 const queue = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
                 if (!Array.isArray(queue) || queue.length === 0) return;
@@ -617,43 +739,78 @@
                     }
                 }
                 localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(remaining));
-            } catch (_) {
-                // Ignore queue sync errors
-            }
+            } catch (_) {}
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const menuBtn = document.getElementById('hamburger-btn');
-            const closeBtn = document.getElementById('close-menu-btn');
-            const menuDrawer = document.getElementById('menu-drawer');
-            const menuOverlay = document.getElementById('menu-overlay');
-            const drawerLinks = document.querySelectorAll('.drawer-link');
+        document.addEventListener('DOMContentLoaded', () => {
+            const activeSession = PearlvetsAuth.requireLogin();
+            if (!activeSession) return;
+
+            const toggleBtn = document.getElementById('menu-toggle-btn');
+            const drawerOverlay = document.getElementById('drawer-overlay');
+            const drawerPanel = document.getElementById('drawer-panel');
+            const drawerCloseBtn = document.getElementById('drawer-close-btn');
+            const openIcon = document.getElementById('menu-icon-open');
+            const closeIcon = document.getElementById('menu-icon-close');
 
             function openMenu() {
-                if (menuDrawer && menuOverlay) {
-                    menuDrawer.classList.remove('translate-x-full');
-                    menuOverlay.classList.remove('hidden');
-                    document.body.classList.add('overflow-hidden');
+                drawerOverlay.classList.remove('hidden');
+                setTimeout(() => {
+                    drawerOverlay.classList.remove('opacity-0');
+                    drawerPanel.classList.remove('translate-x-full');
+                }, 10);
+                toggleBtn.setAttribute('aria-expanded', 'true');
+                if (openIcon && closeIcon) {
+                    openIcon.classList.add('hidden');
+                    closeIcon.classList.remove('hidden');
                 }
+                document.body.classList.add('overflow-hidden');
             }
 
             function closeMenu() {
-                if (menuDrawer && menuOverlay) {
-                    menuDrawer.classList.add('translate-x-full');
-                    menuOverlay.classList.add('hidden');
-                    document.body.classList.remove('overflow-hidden');
+                drawerPanel.classList.add('translate-x-full');
+                drawerOverlay.classList.add('opacity-0');
+                toggleBtn.setAttribute('aria-expanded', 'false');
+                if (openIcon && closeIcon) {
+                    openIcon.classList.remove('hidden');
+                    closeIcon.classList.add('hidden');
                 }
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => {
+                    drawerOverlay.classList.add('hidden');
+                }, 300);
             }
 
-            if (menuBtn) menuBtn.addEventListener('click', openMenu);
-            if (closeBtn) closeBtn.addEventListener('click', closeMenu);
-            if (menuOverlay) menuOverlay.addEventListener('click', closeMenu);
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+                    if (isOpen) {
+                        closeMenu();
+                    } else {
+                        openMenu();
+                    }
+                });
+            }
 
-            drawerLinks.forEach(link => {
-                link.addEventListener('click', closeMenu);
+            if (drawerCloseBtn) {
+                drawerCloseBtn.addEventListener('click', closeMenu);
+            }
+
+            if (drawerOverlay) {
+                drawerOverlay.addEventListener('click', (e) => {
+                    if (e.target === drawerOverlay) {
+                        closeMenu();
+                    }
+                });
+            }
+
+            document.querySelectorAll('.drawer-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    closeMenu();
+                });
             });
 
-            // Diagnostic Booking Modal & GAS Submission
+            // Diagnostic Booking Modal & PortAPI Integration
             const diagnosticModal = document.getElementById('diagnostic-modal');
             const diagnosticModalPanel = document.getElementById('diagnostic-modal-panel');
             const diagnosticModalClose = document.getElementById('diagnostic-modal-close');
@@ -663,8 +820,29 @@
             const formStatus = document.getElementById('dg-form-status');
             const submitBtn = document.getElementById('dg-submit-btn');
 
+            function prefillBookingFields() {
+                try {
+                    const authSession = PearlvetsAuth.getSession() || {};
+                    const savedProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+
+                    const clientNameEl = document.getElementById('dg-clientName');
+                    const phoneEl = document.getElementById('dg-phone');
+                    const emailEl = document.getElementById('dg-email');
+                    const petNameEl = document.getElementById('dg-petName');
+                    const petSpeciesEl = document.getElementById('dg-petSpecies');
+
+                    if (clientNameEl && !clientNameEl.value) clientNameEl.value = authSession.fullName || savedProfile.clientName || '';
+                    if (phoneEl && !phoneEl.value) phoneEl.value = authSession.phone || savedProfile.phone || '';
+                    if (emailEl && !emailEl.value) emailEl.value = authSession.email || savedProfile.email || '';
+                    if (petNameEl && !petNameEl.value) petNameEl.value = savedProfile.petName || '';
+                    if (petSpeciesEl && !petSpeciesEl.value) petSpeciesEl.value = savedProfile.petSpecies || '';
+                } catch (_) {}
+            }
+
             function openDiagnosticModal() {
+                if (!PearlvetsAuth.requireLogin()) return;
                 if (!diagnosticModal) return;
+                prefillBookingFields();
                 diagnosticModal.classList.remove('hidden');
                 setTimeout(() => {
                     diagnosticModal.classList.remove('opacity-0');
@@ -709,19 +887,14 @@
                 });
             }
 
-            // Pre-fill saved client contact details if previously entered
-            try {
-                const savedProfile = JSON.parse(localStorage.getItem('pearlvets_client_profile') || '{}');
-                if (savedProfile.clientName) document.getElementById('dg-clientName').value = savedProfile.clientName;
-                if (savedProfile.phone) document.getElementById('dg-phone').value = savedProfile.phone;
-                if (savedProfile.email) document.getElementById('dg-email').value = savedProfile.email;
-                if (savedProfile.petName) document.getElementById('dg-petName').value = savedProfile.petName;
-                if (savedProfile.petSpecies) document.getElementById('dg-petSpecies').value = savedProfile.petSpecies;
-            } catch (_) {}
+            prefillBookingFields();
 
             if (bookingForm) {
                 bookingForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
+                    const authSession = PearlvetsAuth.requireLogin();
+                    if (!authSession) return;
+
                     formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
                     formStatus.textContent = '';
 
@@ -739,6 +912,8 @@
                         requestType: 'diagnostics',
                         sourcePage: PEARLVETS_CONFIG.sourcePage,
                         pageTitle: document.title,
+                        username: authSession.username || '',
+                        passwordHash: authSession.passwordHash || '',
                         clientName: (formData.get('clientName') || '').toString().trim(),
                         petName: (formData.get('petName') || '').toString().trim(),
                         petSpecies: (formData.get('petSpecies') || '').toString().trim(),
@@ -757,7 +932,7 @@
                     };
 
                     try {
-                        localStorage.setItem('pearlvets_client_profile', JSON.stringify({
+                        localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify({
                             clientName: payload.clientName,
                             phone: payload.phone,
                             email: payload.email,
@@ -775,6 +950,7 @@
                         formStatus.textContent = result.message || 'Your Diagnostic workup request has been submitted!';
                         formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
                         bookingForm.reset();
+                        prefillBookingFields();
                         setTimeout(() => {
                             closeDiagnosticModal();
                             formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
@@ -802,7 +978,7 @@
                 if (e.key === 'Escape') {
                     if (diagnosticModal && !diagnosticModal.classList.contains('hidden')) {
                         closeDiagnosticModal();
-                    } else if (menuDrawer && !menuDrawer.classList.contains('translate-x-full')) {
+                    } else if (toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true') {
                         closeMenu();
                     }
                 }
