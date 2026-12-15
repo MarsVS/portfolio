@@ -4,6 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nutrition & Wellness | Diet & Weight Management | Pearlvets</title>
+
+    <!-- Immediate Auth Guard: Prevent viewing nut.html without login -->
+    <script>
+        (function enforceLoginBeforeView() {
+            const AUTH_SESSION_KEY = 'pearlvets_auth_session_v1';
+            const LOGIN_PAGE = 'virthosp.html';
+            const REDIRECT_KEY = 'pearlvets_post_login_redirect';
+
+            let hasSession = false;
+            try {
+                const raw = localStorage.getItem(AUTH_SESSION_KEY) || sessionStorage.getItem(AUTH_SESSION_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.username && parsed.authenticated !== false) {
+                        hasSession = true;
+                    }
+                }
+                if (!hasSession) {
+                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        hasSession = true;
+                    }
+                }
+            } catch (_) {
+                hasSession = false;
+            }
+
+            if (!hasSession) {
+                try {
+                    localStorage.setItem(REDIRECT_KEY, window.location.pathname.split('/').pop() || 'nut.html');
+                } catch (_) {}
+                document.documentElement.style.display = 'none';
+                window.location.replace(LOGIN_PAGE);
+            }
+        })();
+    </script>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -22,13 +59,13 @@
                     },
                     colors: {
                         brand: {
-                            50: '#fcf5ff',
-                            100: '#f3e8ff',
-                            200: '#e9d5ff',
-                            500: '#8f1eae',
-                            600: '#7a18cb',
-                            700: '#6411aa',
-                            900: '#3c0669',
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            500: '#a824cb',
+                            600: '#8f1eae',
+                            700: '#76168e',
+                            900: '#4f115e',
                         }
                     }
                 }
@@ -38,16 +75,19 @@
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased flex flex-col min-h-screen relative">
 
-    <!-- Header / Navigation (Hamburger on ALL Displays) -->
+    <!-- Header / Navigation -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            <!-- Brand Logo -->
+            <!-- Brand Logo (Unchanged) -->
             <a href="index.html" class="flex items-center">
-                <img src="images/logo.png" alt="Pearlvets Logo" class="h-[72px] w-auto object-contain">
+                <img src="images/logo.png"
+                     onerror="this.onerror=null; this.src='https://placehold.co/220x72/8f1eae/ffffff?text=Pearlvets';"
+                     alt="Pearlvets Logo"
+                     class="h-[72px] w-auto object-contain">
             </a>
 
             <!-- Hamburger Button Trigger (Visible on ALL Displays) -->
-            <button id="menu-toggle-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="p-2.5 rounded-xl text-slate-700 hover:text-brand-500 hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all flex items-center justify-center border border-slate-200 cursor-pointer">
+            <button id="menu-toggle-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="p-2.5 rounded-xl text-slate-700 hover:text-brand-600 hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all flex items-center justify-center border border-slate-200 cursor-pointer">
                 <i id="menu-icon-open" class="fa-solid fa-bars text-xl"></i>
                 <i id="menu-icon-close" class="fa-solid fa-xmark text-xl hidden"></i>
             </button>
@@ -57,11 +97,11 @@
     <!-- Global Off-Canvas Hamburger Menu Drawer (ALL Displays) -->
     <div id="drawer-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300">
         <div id="drawer-panel" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out">
-            
+
             <!-- Drawer Header -->
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-bars-staggered text-brand-500 text-lg"></i>
+                    <i class="fa-solid fa-bars-staggered text-brand-600 text-lg"></i>
                     <span class="font-bold text-slate-800 text-lg"> Navigation Menu</span>
                 </div>
                 <button id="drawer-close-btn" type="button" aria-label="Close navigation menu" class="w-9 h-9 rounded-xl bg-white text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors">
@@ -71,11 +111,11 @@
 
             <!-- Drawer Content Container -->
             <div class="flex-grow overflow-y-auto p-6 space-y-6">
-                
+
                 <!-- Call To Action Button -->
                 <div>
-                    <a href="virtconsul.html" class="drawer-link w-full py-3 px-4 rounded-xl bg-brand-500 text-white font-semibold shadow-md hover:bg-brand-600 transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-calendar-check"></i> Book Consultation
+                    <a href="#book" class="drawer-link w-full py-3 px-4 rounded-xl bg-brand-600 text-white font-semibold shadow-md hover:bg-brand-700 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-calendar-check"></i> Book Nutritional Exam
                     </a>
                 </div>
 
@@ -84,23 +124,23 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">On This Page</h3>
                     <ul class="space-y-1">
                         <li>
-                            <a href="#overview" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-align-left w-5 text-center text-brand-500"></i> Overview
+                            <a href="#overview" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-align-left w-5 text-center text-brand-600"></i> Overview
                             </a>
                         </li>
                         <li>
-                            <a href="#services" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-apple-whole w-5 text-center text-brand-500"></i> Programs
+                            <a href="#services" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-apple-whole w-5 text-center text-brand-600"></i> Programs
                             </a>
                         </li>
                         <li>
-                            <a href="#process" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-diagram-project w-5 text-center text-brand-500"></i> Wellness Journey
+                            <a href="#process" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-diagram-project w-5 text-center text-brand-600"></i> Wellness Journey
                             </a>
                         </li>
                         <li>
-                            <a href="#faq" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-circle-question w-5 text-center text-brand-500"></i> FAQs
+                            <a href="#faq" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-circle-question w-5 text-center text-brand-600"></i> FAQs
                             </a>
                         </li>
                     </ul>
@@ -113,43 +153,43 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">Main Pages</h3>
                     <ul class="space-y-1">
                         <li>
-                            <a href="index.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-house w-5 text-center text-brand-500"></i> Home
+                            <a href="index.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-house w-5 text-center text-brand-600"></i> Home
                             </a>
                         </li>
                         <li>
-                            <a href="about.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-circle-info w-5 text-center text-brand-500"></i> About
+                            <a href="about.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-circle-info w-5 text-center text-brand-600"></i> About
                             </a>
                         </li>
                         <li>
-                            <a href="services.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-concierge-bell w-5 text-center text-brand-500"></i> Services
+                            <a href="services.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-concierge-bell w-5 text-center text-brand-600"></i> Services
                             </a>
                         </li>
                         <li>
-                            <a href="virthosp.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-hospital w-5 text-center text-brand-500"></i> Virtual Hospital
+                            <a href="virthosp.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-hospital w-5 text-center text-brand-600"></i> Virtual Hospital
                             </a>
                         </li>
                         <li>
-                            <a href="articles.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-newspaper w-5 text-center text-brand-500"></i> Publications
+                            <a href="articles.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-newspaper w-5 text-center text-brand-600"></i> Publications
                             </a>
                         </li>
                         <li>
-                            <a href="gallery.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-images w-5 text-center text-brand-500"></i> Portfolio
+                            <a href="gallery.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-images w-5 text-center text-brand-600"></i> Portfolio
                             </a>
                         </li>
                         <li>
-                            <a href="contact.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-envelope w-5 text-center text-brand-500"></i> Contact
+                            <a href="contact.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-envelope w-5 text-center text-brand-600"></i> Contact
                             </a>
                         </li>
                         <li>
-                            <a href="virtconsul.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-calendar-check w-5 text-center text-brand-500"></i> Book a Consultation
+                            <a href="virtconsul.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-calendar-check w-5 text-center text-brand-600"></i> Book a Consultation
                             </a>
                         </li>
                     </ul>
@@ -162,54 +202,53 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-3">Veterinary Care & Services</h3>
                     <ul class="space-y-1">
                         <li>
-                            <a href="gencons.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-notes-medical w-5 text-center text-brand-500"></i> General Consultations
+                            <a href="gencons.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-notes-medical w-5 text-center text-brand-600"></i> General Consultations
                             </a>
                         </li>
                         <li>
-                            <a href="prevca.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-shield-dog w-5 text-center text-brand-500"></i> Preventive Care
+                            <a href="prevca.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-shield-dog w-5 text-center text-brand-600"></i> Preventive Care
                             </a>
                         </li>
                         <li>
-                            <a href="diag.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-microscope w-5 text-center text-brand-500"></i> Diagnostics
+                            <a href="diag.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-microscope w-5 text-center text-brand-600"></i> Diagnostics
                             </a>
                         </li>
                         <li>
-                            <a href="sur.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-user-nurse w-5 text-center text-brand-500"></i> Surgery
+                            <a href="sur.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-user-nurse w-5 text-center text-brand-600"></i> Surgery
                             </a>
                         </li>
                         <li>
-                            <a href="den.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-tooth w-5 text-center text-brand-500"></i> Dental Care
+                            <a href="den.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-tooth w-5 text-center text-brand-600"></i> Dental Care
                             </a>
                         </li>
                         <li>
-                            <a href="int.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-stethoscope w-5 text-center text-brand-500"></i> Internal Medicine
+                            <a href="int.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-stethoscope w-5 text-center text-brand-600"></i> Internal Medicine
                             </a>
                         </li>
                         <li>
-                            <a href="rep.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-paw w-5 text-center text-brand-500"></i> Reproductive Care
-                            </a>
-                        </li>
-                        <!-- Active Page Link Style for Nutrition and Wellness -->
-                        <li>
-                            <a href="nut.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-brand-500 hover:text-brand-600 hover:bg-brand-50 transition-colors bg-brand-50/50">
-                                <i class="fa-solid fa-apple-whole w-5 text-center text-brand-500"></i> Nutrition and Wellness
+                            <a href="rep.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-paw w-5 text-center text-brand-600"></i> Reproductive Care
                             </a>
                         </li>
                         <li>
-                            <a href="emer.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-truck-medical w-5 text-center text-brand-500"></i> Emergency Care
+                            <a href="nut.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-brand-600 hover:text-brand-700 hover:bg-brand-50 transition-colors bg-brand-50/50">
+                                <i class="fa-solid fa-apple-whole w-5 text-center text-brand-600"></i> Nutrition and Wellness
                             </a>
                         </li>
                         <li>
-                            <a href="hom.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-500 hover:bg-brand-50 transition-colors">
-                                <i class="fa-solid fa-house-chimney-medical w-5 text-center text-brand-500"></i> Home and Mobile Visits
+                            <a href="emer.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-truck-medical w-5 text-center text-brand-600"></i> Emergency Care
+                            </a>
+                        </li>
+                        <li>
+                            <a href="hom.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-house-chimney-medical w-5 text-center text-brand-600"></i> Home and Mobile Visits
                             </a>
                         </li>
                     </ul>
@@ -219,7 +258,7 @@
 
             <!-- Drawer Footer -->
             <div class="p-5 border-t border-slate-100 bg-slate-50 text-center">
-                <a href="virtconsul.html" class="drawer-link w-full py-3 px-4 rounded-xl bg-brand-500 text-white font-semibold shadow-sm hover:bg-brand-600 transition-colors flex items-center justify-center gap-2">
+                <a href="virtconsul.html" class="drawer-link w-full py-3 px-4 rounded-xl bg-brand-600 text-white font-semibold shadow-sm hover:bg-brand-700 transition-colors flex items-center justify-center gap-2">
                     <i class="fa-solid fa-calendar-plus"></i> Book Appointment
                 </a>
             </div>
@@ -229,25 +268,25 @@
 
     <!-- Main Content -->
     <main class="flex-grow">
-        
+
         <!-- Hero Section -->
         <section class="py-16 md:py-24 bg-gradient-to-b from-brand-50/60 to-slate-50 border-b border-slate-100">
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 <!-- Service Icon -->
-                <div class="w-20 h-20 mx-auto mb-6 rounded-3xl bg-brand-100 border border-brand-200/50 flex items-center justify-center text-brand-500 text-3xl shadow-sm">
+                <div class="w-20 h-20 mx-auto mb-6 rounded-3xl bg-brand-100 border border-brand-200/50 flex items-center justify-center text-brand-600 text-3xl shadow-sm">
                     <i class="fa-solid fa-apple-whole"></i>
                 </div>
-                
+
                 <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
                     Nutrition & Wellness
                 </h1>
-                
+
                 <p class="text-xl md:text-2xl text-slate-600 font-medium max-w-2xl mx-auto mb-8">
                     Customized dietary planning, weight loss coaching, and lifestyle management for every stage of your pet's life.
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="#book" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-brand-500 text-white font-semibold shadow-md hover:bg-brand-600 transition-all hover:shadow-lg">
+                    <a href="#book" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-brand-600 text-white font-semibold shadow-md hover:bg-brand-700 transition-all hover:shadow-lg">
                         Schedule Nutritional Exam
                     </a>
                     <a href="#services" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white text-slate-700 border border-slate-200 font-semibold hover:bg-slate-50 transition-all">
@@ -261,7 +300,7 @@
         <section id="overview" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid md:grid-cols-2 gap-12 items-center">
                 <div class="space-y-6">
-                    <span class="text-brand-500 font-bold uppercase tracking-wider text-xs bg-brand-100 px-3 py-1 rounded-full">
+                    <span class="text-brand-600 font-bold uppercase tracking-wider text-xs bg-brand-100 px-3 py-1 rounded-full">
                         Fueling Long-Term Health
                     </span>
                     <h2 class="text-3xl font-bold text-slate-900">
@@ -270,18 +309,18 @@
                     <p class="text-slate-600 leading-relaxed">
                         Proper nutrition is the cornerstone of your pet's vital health, immune system strength, and longevity. Over 50% of pets suffer from clinical overweight conditions, leading to joint degradation, diabetes, and organ stress. Our veterinary team creates tailored meal plans to keep your pet fit, energized, and thriving.
                     </p>
-                    
+
                     <ul class="space-y-3 font-medium text-slate-700">
                         <li class="flex items-center gap-3">
-                            <i class="fa-solid fa-circle-check text-brand-500 text-lg"></i>
+                            <i class="fa-solid fa-circle-check text-brand-600 text-lg"></i>
                             Precision Body Condition Scoring (BCS) and lean mass evaluation
                         </li>
                         <li class="flex items-center gap-3">
-                            <i class="fa-solid fa-circle-check text-brand-500 text-lg"></i>
+                            <i class="fa-solid fa-circle-check text-brand-600 text-lg"></i>
                             Prescription diet management for kidney, liver, cardiac, and urinary conditions
                         </li>
                         <li class="flex items-center gap-3">
-                            <i class="fa-solid fa-circle-check text-brand-500 text-lg"></i>
+                            <i class="fa-solid fa-circle-check text-brand-600 text-lg"></i>
                             Food sensitivity profiling and hypoallergenic trial supervision
                         </li>
                     </ul>
@@ -290,30 +329,30 @@
                 <!-- Highlight Box -->
                 <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl shadow-slate-100/80 space-y-6">
                     <h3 class="text-xl font-bold text-slate-900 flex items-center gap-3">
-                        <i class="fa-solid fa-weight-scale text-brand-500"></i> Benefits of Optimal Weight
+                        <i class="fa-solid fa-weight-scale text-brand-600"></i> Benefits of Optimal Weight
                     </h3>
                     <p class="text-slate-500 text-sm">
                         Maintaining an ideal weight can extend your pet’s life expectancy by up to 2 years while reducing the risk of:
                     </p>
                     <div class="space-y-3">
                         <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-check text-brand-500 mt-1"></i>
+                            <i class="fa-solid fa-check text-brand-600 mt-1"></i>
                             <span class="text-sm text-slate-700">Osteoarthritis and chronic joint pain</span>
                         </div>
                         <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-check text-brand-500 mt-1"></i>
+                            <i class="fa-solid fa-check text-brand-600 mt-1"></i>
                             <span class="text-sm text-slate-700">Type-2 Diabetes mellitus (especially in felines)</span>
                         </div>
                         <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-check text-brand-500 mt-1"></i>
+                            <i class="fa-solid fa-check text-brand-600 mt-1"></i>
                             <span class="text-sm text-slate-700">High blood pressure and cardiovascular stress</span>
                         </div>
                         <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-check text-brand-500 mt-1"></i>
+                            <i class="fa-solid fa-check text-brand-600 mt-1"></i>
                             <span class="text-sm text-slate-700">Skin allergies, dull coat, and persistent dandruff</span>
                         </div>
                         <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-check text-brand-500 mt-1"></i>
+                            <i class="fa-solid fa-check text-brand-600 mt-1"></i>
                             <span class="text-sm text-slate-700">Respiratory fatigue and heat intolerance</span>
                         </div>
                     </div>
@@ -332,7 +371,7 @@
                 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <!-- Service 1 -->
                     <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-brand-200 transition-colors">
-                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl mb-4">
                             <i class="fa-solid fa-scale-balanced"></i>
                         </div>
                         <h3 class="font-bold text-slate-900 mb-2">Weight Management</h3>
@@ -341,7 +380,7 @@
 
                     <!-- Service 2 -->
                     <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-brand-200 transition-colors">
-                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl mb-4">
                             <i class="fa-solid fa-prescription-bottle-medical"></i>
                         </div>
                         <h3 class="font-bold text-slate-900 mb-2">Prescription Diets</h3>
@@ -350,7 +389,7 @@
 
                     <!-- Service 3 -->
                     <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-brand-200 transition-colors">
-                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl mb-4">
                             <i class="fa-solid fa-seedling"></i>
                         </div>
                         <h3 class="font-bold text-slate-900 mb-2">Life-Stage Diets</h3>
@@ -359,7 +398,7 @@
 
                     <!-- Service 4 -->
                     <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-brand-200 transition-colors">
-                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl mb-4">
                             <i class="fa-solid fa-utensils"></i>
                         </div>
                         <h3 class="font-bold text-slate-900 mb-2">Allergy Elimination</h3>
@@ -372,7 +411,7 @@
         <!-- Process Section -->
         <section id="process" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-12">
-                <span class="text-brand-500 font-bold uppercase tracking-wider text-xs bg-brand-100 px-3 py-1 rounded-full">
+                <span class="text-brand-600 font-bold uppercase tracking-wider text-xs bg-brand-100 px-3 py-1 rounded-full">
                     Our Consultation Process
                 </span>
                 <h2 class="text-3xl font-bold text-slate-900 mt-3 mb-2">How We Create Your Pet's Plan</h2>
@@ -381,7 +420,7 @@
 
             <div class="grid md:grid-cols-3 gap-8">
                 <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm relative">
-                    <div class="w-10 h-10 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold mb-6">1</div>
+                    <div class="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold mb-6">1</div>
                     <h3 class="text-xl font-bold text-slate-900 mb-3">Evaluation & Scoring</h3>
                     <p class="text-slate-600 text-sm leading-relaxed">
                         We analyze current diet history, measure accurate weight, score body condition (1–9 scale), and rule out underlying metabolic conditions.
@@ -389,7 +428,7 @@
                 </div>
 
                 <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm relative">
-                    <div class="w-10 h-10 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold mb-6">2</div>
+                    <div class="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold mb-6">2</div>
                     <h3 class="text-xl font-bold text-slate-900 mb-3">Custom Protocol</h3>
                     <p class="text-slate-600 text-sm leading-relaxed">
                         We calculate exact daily calorie requirements, formulate meal & treat schedules, and recommend exercise or activity adjustments.
@@ -397,7 +436,7 @@
                 </div>
 
                 <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm relative">
-                    <div class="w-10 h-10 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold mb-6">3</div>
+                    <div class="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold mb-6">3</div>
                     <h3 class="text-xl font-bold text-slate-900 mb-3">Follow-Up & Adjustments</h3>
                     <p class="text-slate-600 text-sm leading-relaxed">
                         Bi-weekly or monthly check-ins keep progress on track, allowing us to tweak calorie targets as your pet reaches milestones.
@@ -408,7 +447,7 @@
 
         <!-- Booking CTA Section -->
         <section id="book" class="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-3xl p-8 md:p-12 shadow-xl text-center space-y-6">
+            <div class="bg-gradient-to-br from-brand-600 to-brand-700 text-white rounded-3xl p-8 md:p-12 shadow-xl text-center space-y-6">
                 <h2 class="text-3xl font-bold">Ready to Transform Your Pet's Health?</h2>
                 <p class="text-brand-100 max-w-xl mx-auto text-lg">
                     Book a nutritional consultation today to start a customized weight management or dietary wellness plan.
@@ -417,9 +456,9 @@
                     <a href="tel:+254741088855" class="bg-white text-brand-700 font-bold px-8 py-3.5 rounded-xl shadow-md hover:bg-brand-50 transition-colors inline-flex items-center justify-center gap-2">
                         <i class="fa-solid fa-phone"></i> Call Wellness Desk
                     </a>
-                    <a href="mailto:chrismutavi152@gmail.com" class="bg-brand-900/30 text-white border border-white/20 font-bold px-8 py-3.5 rounded-xl hover:bg-brand-900/50 transition-colors inline-flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-envelope"></i> Request Consultation
-                    </a>
+                    <button id="open-nut-booking-btn" type="button" class="bg-brand-900/30 text-white border border-white/20 font-bold px-8 py-3.5 rounded-xl hover:bg-brand-900/50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-calendar-check"></i> Request Consultation
+                    </button>
                 </div>
             </div>
         </section>
@@ -427,13 +466,13 @@
         <!-- FAQ Section -->
         <section id="faq" class="py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200">
             <h2 class="text-3xl font-bold text-slate-900 text-center mb-10">Frequently Asked Questions</h2>
-            
+
             <div class="space-y-4">
                 <details class="group bg-white p-6 rounded-2xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
                     <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer">
                         <span>How can I tell if my pet is overweight at home?</span>
                         <span class="transition group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-brand-500"></i>
+                            <i class="fa-solid fa-chevron-down text-brand-600"></i>
                         </span>
                     </summary>
                     <p class="mt-4 text-slate-600 leading-relaxed text-sm">
@@ -445,7 +484,7 @@
                     <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer">
                         <span>Why shouldn't I just cut my pet's food portion in half?</span>
                         <span class="transition group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-brand-500"></i>
+                            <i class="fa-solid fa-chevron-down text-brand-600"></i>
                         </span>
                     </summary>
                     <p class="mt-4 text-slate-600 leading-relaxed text-sm">
@@ -457,7 +496,7 @@
                     <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer">
                         <span>Are grain-free or raw diets recommended by veterinarians?</span>
                         <span class="transition group-open:rotate-180">
-                            <i class="fa-solid fa-chevron-down text-brand-500"></i>
+                            <i class="fa-solid fa-chevron-down text-brand-600"></i>
                         </span>
                     </summary>
                     <p class="mt-4 text-slate-600 leading-relaxed text-sm">
@@ -473,22 +512,267 @@
     <footer class="bg-white border-t border-slate-200 py-8 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-paw text-brand-500"></i>
+                <i class="fa-solid fa-paw text-brand-600"></i>
                 <p class="text-slate-500 text-sm">
                     &copy; 2026 Pearlvets. All rights reserved.
                 </p>
             </div>
             <div class="flex items-center gap-6 text-slate-400 text-sm">
-                <a href="#" class="hover:text-brand-500 transition-colors">Privacy Policy</a>
-                <a href="#" class="hover:text-brand-500 transition-colors">Terms of Service</a>
-                <a href="contact.html" class="hover:text-brand-500 transition-colors">Contact</a>
+                <a href="#" class="hover:text-brand-600 transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-brand-600 transition-colors">Terms of Service</a>
+                <a href="contact.html" class="hover:text-brand-600 transition-colors">Contact</a>
             </div>
         </div>
     </footer>
 
-    <!-- Hamburger Menu Interactive Logic -->
+    <!-- Nutrition & Wellness Booking Modal -->
+    <div id="nutrition-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="nutrition-modal-panel" class="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 transform scale-95 transition-transform duration-300">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-apple-whole"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Book Nutrition & Wellness Exam</h3>
+                        <p class="text-xs text-slate-500">Weight Management, Prescription Diets, Life-Stage & Allergies</p>
+                    </div>
+                </div>
+                <button id="nut-modal-close" type="button" aria-label="Close nutrition modal" class="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="nut-booking-form" class="mt-5 space-y-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="nt-clientName" class="block text-xs font-semibold text-slate-700 mb-1">Client Name *</label>
+                        <input id="nt-clientName" name="clientName" type="text" required placeholder="Full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label for="nt-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                        <input id="nt-phone" name="phone" type="tel" required placeholder="+2547..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="nt-petName" class="block text-xs font-semibold text-slate-700 mb-1">Pet Name *</label>
+                        <input id="nt-petName" name="petName" type="text" required placeholder="e.g. Coco" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label for="nt-petSpecies" class="block text-xs font-semibold text-slate-700 mb-1">Species / Breed *</label>
+                        <input id="nt-petSpecies" name="petSpecies" type="text" required placeholder="e.g. Dog / Labrador" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="nt-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                        <input id="nt-email" name="email" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label for="nt-preferredDate" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Date & Time *</label>
+                        <input id="nt-preferredDate" name="preferredDate" type="datetime-local" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="nt-serviceFocus" class="block text-xs font-semibold text-slate-700 mb-1">Nutrition Program</label>
+                    <select id="nt-serviceFocus" name="serviceFocus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="Weight Management & BCS Coaching">Weight Management & BCS Coaching</option>
+                        <option value="Prescription Diet Planning">Prescription Diet Planning</option>
+                        <option value="Life-Stage Diet (Puppy/Kitten/Adult/Senior)">Life-Stage Diet (Puppy/Kitten/Adult/Senior)</option>
+                        <option value="Allergy Elimination Diet">Allergy Elimination Diet</option>
+                        <option value="General Nutrition & Wellness">General Nutrition & Wellness</option>
+                    </select>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="nt-currentWeightDiet" class="block text-xs font-semibold text-slate-700 mb-1">Current Weight / Diet / BCS</label>
+                        <input id="nt-currentWeightDiet" name="currentWeightDiet" type="text" placeholder="e.g. 28kg, kibble + treats, BCS 7/9" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label for="nt-allergiesOrGoals" class="block text-xs font-semibold text-slate-700 mb-1">Allergies / Health Goals</label>
+                        <input id="nt-allergiesOrGoals" name="allergiesOrGoals" type="text" placeholder="e.g. Lose 4kg, chicken allergy, joint care" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="nt-notes" class="block text-xs font-semibold text-slate-700 mb-1">Feeding Routine & Wellness Notes</label>
+                    <textarea id="nt-notes" name="notes" rows="3" placeholder="Meals per day, treats/table scraps, activity level, or medical conditions..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+
+                <div id="nt-form-status" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" id="nut-modal-cancel" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" id="nt-submit-btn" class="px-6 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-md hover:bg-brand-700 transition-colors inline-flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Submit Request</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hamburger Menu, Cross-Page Auth Guard & PortAPI Handler -->
     <script>
+        const PEARLVETS_CONFIG = {
+            apiUrl: window.PEARLVETS_API_URL || localStorage.getItem('pearlvets_api_url') || 'https://script.google.com/macros/s/AKfycbw_g_7tYAX1n5lwCDowUiwQuz61VSipVY3T1esoBP6ErE2aixX--zwZr5DRvvDLJakc/exec',
+            tabKey: 'nutrition',
+            sourcePage: 'nut.html',
+            loginPage: 'virthosp.html',
+            offlineQueueKey: 'pearlvets_pending_submissions_v1',
+            authSessionKey: 'pearlvets_auth_session_v1',
+            profileKey: 'pearlvets_client_profile',
+            redirectKey: 'pearlvets_post_login_redirect'
+        };
+
+        const PearlvetsAuth = {
+            getSession() {
+                try {
+                    const raw = localStorage.getItem(PEARLVETS_CONFIG.authSessionKey) || sessionStorage.getItem(PEARLVETS_CONFIG.authSessionKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.username && parsed.authenticated !== false) return parsed;
+                    }
+                    const legacyUser = localStorage.getItem('pearlvets_username') || sessionStorage.getItem('pearlvets_username');
+                    const legacyHash = localStorage.getItem('pearlvets_password_hash') || sessionStorage.getItem('pearlvets_password_hash');
+                    if (legacyUser && legacyUser.trim() !== '') {
+                        return { authenticated: true, username: legacyUser.trim(), passwordHash: legacyHash || '' };
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            requireLogin() {
+                const session = this.getSession();
+                if (!session || !session.username) {
+                    try {
+                        localStorage.setItem(PEARLVETS_CONFIG.redirectKey, PEARLVETS_CONFIG.sourcePage);
+                    } catch (_) {}
+                    document.documentElement.style.display = 'none';
+                    window.location.replace(PEARLVETS_CONFIG.loginPage);
+                    return null;
+                }
+                document.documentElement.style.display = '';
+                return session;
+            },
+
+            saveSession(sessionData) {
+                try {
+                    const normalized = {
+                        authenticated: true,
+                        username: (sessionData.username || '').trim(),
+                        passwordHash: (sessionData.passwordHash || '').trim(),
+                        fullName: (sessionData.fullName || '').trim(),
+                        email: (sessionData.email || '').trim(),
+                        phone: (sessionData.phone || '').trim(),
+                        role: (sessionData.role || 'client').trim(),
+                        loggedInAt: new Date().toISOString()
+                    };
+                    localStorage.setItem(PEARLVETS_CONFIG.authSessionKey, JSON.stringify(normalized));
+                    localStorage.setItem('pearlvets_username', normalized.username);
+                    if (normalized.passwordHash) {
+                        localStorage.setItem('pearlvets_password_hash', normalized.passwordHash);
+                    }
+                    const existingProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+                    localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify(Object.assign({}, existingProfile, {
+                        clientName: normalized.fullName || existingProfile.clientName || '',
+                        email: normalized.email || existingProfile.email || '',
+                        phone: normalized.phone || existingProfile.phone || ''
+                    })));
+                    return normalized;
+                } catch (_) {
+                    return sessionData;
+                }
+            },
+
+            clearSession() {
+                try {
+                    localStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    sessionStorage.removeItem(PEARLVETS_CONFIG.authSessionKey);
+                    localStorage.removeItem('pearlvets_username');
+                    localStorage.removeItem('pearlvets_password_hash');
+                } catch (_) {}
+            }
+        };
+        window.PearlvetsAuth = PearlvetsAuth;
+
+        // Re-check session if user navigates back via browser history (bfcache) or switches tabs
+        window.addEventListener('pageshow', () => {
+            PearlvetsAuth.requireLogin();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                PearlvetsAuth.requireLogin();
+            }
+        });
+
+        function queueOfflineSubmission(payload) {
+            try {
+                const existing = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
+                existing.push({ queuedAt: new Date().toISOString(), payload });
+                localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(existing));
+            } catch (_) {}
+        }
+
+        async function postToPortAPI(payload) {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) {
+                throw new Error('PortAPI URL is not configured.');
+            }
+
+            const response = await fetch(PEARLVETS_CONFIG.apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch (_) {
+                if (!response.ok) {
+                    throw new Error(`Server returned HTTP ${response.status}`);
+                }
+                result = { status: 'success', message: 'Submission recorded.' };
+            }
+
+            if (result.status === 'error') {
+                throw new Error(result.message || 'Unable to process submission.');
+            }
+            return result;
+        }
+
+        async function flushOfflineQueue() {
+            if (!PEARLVETS_CONFIG.apiUrl || !PEARLVETS_CONFIG.apiUrl.startsWith('https://')) return;
+            try {
+                const queue = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.offlineQueueKey) || '[]');
+                if (!Array.isArray(queue) || queue.length === 0) return;
+
+                const remaining = [];
+                for (const item of queue) {
+                    try {
+                        await postToPortAPI(item.payload);
+                    } catch (_) {
+                        remaining.push(item);
+                    }
+                }
+                localStorage.setItem(PEARLVETS_CONFIG.offlineQueueKey, JSON.stringify(remaining));
+            } catch (_) {}
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            const activeSession = PearlvetsAuth.requireLogin();
+            if (!activeSession) return;
+
             const toggleBtn = document.getElementById('menu-toggle-btn');
             const drawerOverlay = document.getElementById('drawer-overlay');
             const drawerPanel = document.getElementById('drawer-panel');
@@ -535,28 +819,185 @@
                 });
             }
 
-            if (drawerCloseBtn) {
-                drawerCloseBtn.addEventListener('click', closeMenu);
-            }
-
+            if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', closeMenu);
             if (drawerOverlay) {
                 drawerOverlay.addEventListener('click', (e) => {
-                    if (e.target === drawerOverlay) {
-                        closeMenu();
+                    if (e.target === drawerOverlay) closeMenu();
+                });
+            }
+
+            document.querySelectorAll('.drawer-link').forEach(link => {
+                link.addEventListener('click', () => closeMenu());
+            });
+
+            // Nutrition & Wellness Booking Modal & PortAPI Integration
+            const nutModal = document.getElementById('nutrition-modal');
+            const nutModalPanel = document.getElementById('nutrition-modal-panel');
+            const nutModalClose = document.getElementById('nut-modal-close');
+            const nutModalCancel = document.getElementById('nut-modal-cancel');
+            const openNutBtn = document.getElementById('open-nut-booking-btn');
+            const bookingForm = document.getElementById('nut-booking-form');
+            const formStatus = document.getElementById('nt-form-status');
+            const submitBtn = document.getElementById('nt-submit-btn');
+
+            function prefillBookingFields() {
+                try {
+                    const authSession = PearlvetsAuth.getSession() || {};
+                    const savedProfile = JSON.parse(localStorage.getItem(PEARLVETS_CONFIG.profileKey) || '{}');
+
+                    const clientNameEl = document.getElementById('nt-clientName');
+                    const phoneEl = document.getElementById('nt-phone');
+                    const emailEl = document.getElementById('nt-email');
+                    const petNameEl = document.getElementById('nt-petName');
+                    const petSpeciesEl = document.getElementById('nt-petSpecies');
+
+                    if (clientNameEl && !clientNameEl.value) clientNameEl.value = authSession.fullName || savedProfile.clientName || '';
+                    if (phoneEl && !phoneEl.value) phoneEl.value = authSession.phone || savedProfile.phone || '';
+                    if (emailEl && !emailEl.value) emailEl.value = authSession.email || savedProfile.email || '';
+                    if (petNameEl && !petNameEl.value) petNameEl.value = savedProfile.petName || '';
+                    if (petSpeciesEl && !petSpeciesEl.value) petSpeciesEl.value = savedProfile.petSpecies || '';
+                } catch (_) {}
+            }
+
+            function openNutModal() {
+                if (!PearlvetsAuth.requireLogin()) return;
+                if (!nutModal) return;
+                prefillBookingFields();
+                nutModal.classList.remove('hidden');
+                setTimeout(() => {
+                    nutModal.classList.remove('opacity-0');
+                    nutModalPanel.classList.remove('scale-95');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeNutModal() {
+                if (!nutModal) return;
+                nutModalPanel.classList.add('scale-95');
+                nutModal.classList.add('opacity-0');
+                document.body.classList.remove('overflow-hidden');
+                setTimeout(() => {
+                    nutModal.classList.add('hidden');
+                }, 300);
+            }
+
+            document.querySelectorAll('a[href="#book"]').forEach(trigger => {
+                trigger.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const bookSection = document.getElementById('book');
+                    if (bookSection) {
+                        bookSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    openNutModal();
+                });
+            });
+
+            if (openNutBtn) {
+                openNutBtn.addEventListener('click', () => openNutModal());
+            }
+
+            if (nutModalClose) nutModalClose.addEventListener('click', closeNutModal);
+            if (nutModalCancel) nutModalCancel.addEventListener('click', closeNutModal);
+            if (nutModal) {
+                nutModal.addEventListener('click', (e) => {
+                    if (e.target === nutModal) closeNutModal();
+                });
+            }
+
+            prefillBookingFields();
+
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const authSession = PearlvetsAuth.requireLogin();
+                    if (!authSession) return;
+
+                    formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                    formStatus.textContent = '';
+
+                    const formData = new FormData(bookingForm);
+                    const rawDate = (formData.get('preferredDate') || '').toString().trim();
+                    const [datePart, timePart] = rawDate.includes('T') ? rawDate.split('T') : [rawDate, ''];
+                    const serviceFocus = (formData.get('serviceFocus') || 'Weight Management & BCS Coaching').toString().trim();
+                    const currentWeightDiet = (formData.get('currentWeightDiet') || '').toString().trim();
+                    const allergiesOrGoals = (formData.get('allergiesOrGoals') || '').toString().trim();
+                    const notes = (formData.get('notes') || '').toString().trim();
+
+                    // Payload mapped directly to PortAPI `nutrition` tab schema
+                    const payload = {
+                        type: 'nutrition',
+                        requestType: 'nutrition',
+                        sourcePage: PEARLVETS_CONFIG.sourcePage,
+                        pageTitle: document.title,
+                        username: authSession.username || '',
+                        passwordHash: authSession.passwordHash || '',
+                        clientName: (formData.get('clientName') || '').toString().trim(),
+                        petName: (formData.get('petName') || '').toString().trim(),
+                        petSpecies: (formData.get('petSpecies') || '').toString().trim(),
+                        phone: (formData.get('phone') || '').toString().trim(),
+                        email: (formData.get('email') || '').toString().trim(),
+                        preferredDate: datePart,
+                        preferredTime: timePart,
+                        appointmentDate: timePart ? `${datePart} ${timePart}` : datePart,
+                        serviceFocus: serviceFocus,
+                        program: serviceFocus,
+                        currentWeightDiet: currentWeightDiet,
+                        preOpOrPrep: currentWeightDiet,
+                        allergiesOrGoals: allergiesOrGoals,
+                        extraContext: allergiesOrGoals,
+                        notes: notes
+                    };
+
+                    try {
+                        localStorage.setItem(PEARLVETS_CONFIG.profileKey, JSON.stringify({
+                            clientName: payload.clientName,
+                            phone: payload.phone,
+                            email: payload.email,
+                            petName: payload.petName,
+                            petSpecies: payload.petSpecies
+                        }));
+                    } catch (_) {}
+
+                    submitBtn.disabled = true;
+                    const originalBtnHtml = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Submitting...</span>';
+
+                    try {
+                        const result = await postToPortAPI(payload);
+                        formStatus.textContent = result.message || 'Your Nutrition & Wellness request has been submitted!';
+                        formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        bookingForm.reset();
+                        prefillBookingFields();
+                        setTimeout(() => {
+                            closeNutModal();
+                            formStatus.className = 'hidden rounded-xl p-3 text-xs font-medium';
+                        }, 1800);
+                    } catch (err) {
+                        if (!navigator.onLine) {
+                            queueOfflineSubmission(payload);
+                            formStatus.textContent = 'You appear to be offline. Your nutrition request was saved locally and will sync automatically once connected.';
+                            formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+                        } else {
+                            formStatus.textContent = err.message || 'Submission failed. Please try again or call +254741088855.';
+                            formStatus.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                        }
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnHtml;
                     }
                 });
             }
 
-            // Automatically close drawer when clicking any menu link inside it
-            document.querySelectorAll('.drawer-link').forEach(link => {
-                link.addEventListener('click', () => {
-                    closeMenu();
-                });
-            });
+            window.addEventListener('online', flushOfflineQueue);
+            flushOfflineQueue();
 
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true') {
-                    closeMenu();
+                if (e.key === 'Escape') {
+                    if (nutModal && !nutModal.classList.contains('hidden')) {
+                        closeNutModal();
+                    } else if (toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true') {
+                        closeMenu();
+                    }
                 }
             });
         });
